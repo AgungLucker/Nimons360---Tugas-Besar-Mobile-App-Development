@@ -15,7 +15,7 @@ import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-
+import android.util.Log
 class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,9 +53,16 @@ class LoginActivity : AppCompatActivity() {
                     call: Call<BaseResponse<LoginResponse>>,
                     response: Response<BaseResponse<LoginResponse>>
                 ) {
+                    Log.d("LOGIN", "Response code: ${response.code()}")
+                    Log.d("LOGIN", "Response body: ${response.body()}")
+                    Log.d("LOGIN", "Error body: ${response.errorBody()?.string()}")
                     val body = response.body()
+
+                    Log.d("LOGIN", "Status: ${body?.status}")
+                    Log.d("LOGIN", "Data: ${body?.data}")
+
                     // Logika sukses/gagal di sini
-                    if(body?.status == "success"){
+                    if(body != null && body.data != null ){
                         val loginData = body.data
 
                         loginData?.let { data ->
@@ -81,6 +88,8 @@ class LoginActivity : AppCompatActivity() {
                 }
 
                 override fun onFailure(call: Call<BaseResponse<LoginResponse>>, t: Throwable) {
+                    Log.e("LOGIN", "Gagal: ${t.message}")
+                    Log.e("LOGIN", "Cause: ${t.cause}")
                     Toast.makeText(this@LoginActivity, "Gagal Menyambungkan ke Server, silahkan cek koneksi internet anda", Toast.LENGTH_LONG).show()
                 }
             })
