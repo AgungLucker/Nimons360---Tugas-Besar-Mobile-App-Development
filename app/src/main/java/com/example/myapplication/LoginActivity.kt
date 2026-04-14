@@ -68,9 +68,11 @@ class LoginActivity : AppCompatActivity() {
                         loginData?.let { data ->
                             val token = data.token
                             val fullname = data.user.fullName
+                            val userId = data.user.id
                             SharedDataManager.get().edit().apply {
                                 putString("access_token", token)
                                 putString("fullname", fullname)
+                                putString("userId", userId.toString())
                                 apply()
                             }
 
