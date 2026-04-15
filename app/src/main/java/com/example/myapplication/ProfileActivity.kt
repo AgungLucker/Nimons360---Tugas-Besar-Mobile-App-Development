@@ -7,7 +7,9 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.cardview.widget.CardView
 import com.example.myapplication.gsonDataSerializer.BaseResponse
+import com.example.myapplication.gsonDataSerializer.UpdateProfileRequest
 import com.example.myapplication.gsonDataSerializer.UserData
 import com.example.myapplication.service.RestApi
 import com.example.myapplication.service.ServiceBuilder
@@ -30,6 +32,7 @@ class ProfileActivity : AppCompatActivity() {
         profileName = findViewById(R.id.tvProfileName)
         userEmail = findViewById(R.id.tvProfileEmail)
         nameInitial = findViewById(R.id.profileInitial)
+        val badgeEdit = findViewById<CardView>(R.id.badgeEdit)
 
         fetchUserProfile()
 
@@ -40,6 +43,20 @@ class ProfileActivity : AppCompatActivity() {
         btnLogout.setOnClickListener {
             logout()
         }
+
+        badgeEdit.setOnClickListener {
+            val bottomSheet = EditProfileFragment(
+                currentName = profileName.text.toString()
+            ) { newName ->
+                profileName.text = newName
+                nameInitial.text = newName.take(1).uppercase()
+
+                updateUserProfile(newName)
+            }
+            bottomSheet.show(supportFragmentManager, "EditNameBottomSheet")
+        }
+
+
     }
 
     private fun fetchUserProfile() {
@@ -55,7 +72,7 @@ class ProfileActivity : AppCompatActivity() {
                         profileName.text = it.fullName
                         userEmail.text = it.email
                         nameInitial.text = it.fullName.take(1).uppercase()
-                        
+
                         // Update data lokal agar tetap sinkron
                         SharedDataManager.get().edit().apply {
                             putString("fullname", it.fullName)
@@ -71,6 +88,37 @@ class ProfileActivity : AppCompatActivity() {
             }
 
             override fun onFailure(call: Call<BaseResponse<UserData>>, t: Throwable) {
+                Toast.makeText(this@ProfileActivity, "Kesalahan jaringan", Toast.LENGTH_SHORT).show()
+            }
+        })
+    }
+
+    private fun updateUserProfile(newName: String) {
+        val service = ServiceBuilder.buildService(RestApi::class.java)
+        val request = UpdateProfileRequest(fullName = newName)
+
+        service.updateMyProfile(request).enqueue(object : Callback<BaseResponse<UserData>> {
+            override fun onResponse(
+                call: Call<BaseResponse<UserData>>,
+                response: Response<BaseResponse<UserData>>
+            ) {
+                if (response.isSuccessful) {
+                    SharedDataManager.get().edit().apply {
+                        putString("fullname", newName)
+                        apply()
+                    }
+                    Toast.makeText(this@ProfileActivity, "Profil berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                }  else if (response.code() == 401) {
+                    logout()
+                } else {
+                    Toast.makeText(this@ProfileActivity, "Gagal memperbarui profil", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onFailure(call: Call<BaseResponse<UserData>>, t: Throwable) {
+                val oldName = SharedDataManager.get().getString("fullname", "") ?: ""
+                profileName.text = oldName
+                nameInitial.text = oldName.take(1).uppercase()
                 Toast.makeText(this@ProfileActivity, "Kesalahan jaringan", Toast.LENGTH_SHORT).show()
             }
         })

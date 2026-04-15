@@ -40,7 +40,6 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        //TODO: JANGAN LUPA KALO PROFILE GANTI SIMBOL DI PROFILE JUGA HARUS GANTI!!
         //TODO: EMPTY STATE DAN LOADING STATE JANGAN LUPAA
         view.findViewById<TextView>(R.id.profileIcon).setOnClickListener {
             val intent = Intent(requireContext(), ProfileActivity::class.java)
@@ -159,6 +158,18 @@ class HomeFragment : Fragment() {
         })
 
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateProfileIcon()
+    }
+
+    private fun updateProfileIcon() {
+        val fullName = SharedDataManager.get().getString("fullname", "") ?: ""
+        if (fullName.isNotEmpty()) {
+            view?.findViewById<TextView>(R.id.profileIcon)?.text = fullName.take(1).uppercase()
+        }
     }
 
     private fun handleSessionExpired() {

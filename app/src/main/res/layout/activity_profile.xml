@@ -139,6 +139,7 @@
             android:textAllCaps="false"
             android:textColor="#B3261E"
             android:textSize="18sp"
+            android:text="Sign Out"
             app:cornerRadius="32dp"
             app:elevation="2dp"
             app:strokeColor="#E5E7EB"

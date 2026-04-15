@@ -4,11 +4,13 @@ import com.example.myapplication.gsonDataSerializer.BaseResponse
 import com.example.myapplication.gsonDataSerializer.Families
 import com.example.myapplication.gsonDataSerializer.LoginRequest
 import com.example.myapplication.gsonDataSerializer.LoginResponse
+import com.example.myapplication.gsonDataSerializer.UpdateProfileRequest
 import com.example.myapplication.gsonDataSerializer.UserData
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Headers
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 
 interface RestApi {
@@ -23,6 +25,8 @@ interface RestApi {
     @GET("api/me")
     fun getMyProfile(): Call<BaseResponse<UserData>>
 
+    @PATCH("api/me")
+    fun updateMyProfile(@Body request: UpdateProfileRequest): Call<BaseResponse<UserData>>
     @GET("api/me/families")
     fun allMyFamilies(): Call<BaseResponse<List<Families>>>
 
