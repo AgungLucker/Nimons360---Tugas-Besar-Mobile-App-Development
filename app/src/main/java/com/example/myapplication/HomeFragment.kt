@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -42,10 +43,8 @@ class HomeFragment : Fragment() {
         //TODO: JANGAN LUPA KALO PROFILE GANTI SIMBOL DI PROFILE JUGA HARUS GANTI!!
         //TODO: EMPTY STATE DAN LOADING STATE JANGAN LUPAA
         view.findViewById<TextView>(R.id.profileIcon).setOnClickListener {
-            Toast.makeText(requireContext(), "Berhasil Pindah ke Profile", Toast.LENGTH_SHORT).show()
-//                        val intent = Intent(requireContext(), DetailFamilyActivity::class.java)
-//                        intent.putExtra("FAMILY_ID", family.id)
-//                        startActivity(intent)
+            val intent = Intent(requireContext(), ProfileActivity::class.java)
+            startActivity(intent)
         }
 
 
@@ -141,16 +140,10 @@ class HomeFragment : Fragment() {
 
                     itemView.setOnClickListener {
                         Toast.makeText(requireContext(), "Berhasil Buka Detail ke ${family.name}", Toast.LENGTH_SHORT).show()
-//                        val intent = Intent(requireContext(), DetailFamilyActivity::class.java)
-//                        intent.putExtra("FAMILY_ID", family.id)
-//                        startActivity(intent)
                     }
 
                     itemView.findViewById<Button>(R.id.joinButton).setOnClickListener {
                         Toast.makeText(requireContext(), "Berhasil bergabung ke ${family.name}", Toast.LENGTH_SHORT).show()
-//                        val intent = Intent(requireContext(), DetailFamilyActivity::class.java)
-//                        intent.putExtra("FAMILY_ID", family.id)
-//                        startActivity(intent)
                     }
 
                     container.addView(itemView)
@@ -166,6 +159,15 @@ class HomeFragment : Fragment() {
         })
 
 
+    }
+
+    private fun handleSessionExpired() {
+        val prefs = SharedDataManager.get()
+        prefs.edit().clear().apply()
+        val intent = Intent(requireContext(), LoginActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        activity?.finish()
     }
 
     private fun getColorByIndex(id: Int): Int {

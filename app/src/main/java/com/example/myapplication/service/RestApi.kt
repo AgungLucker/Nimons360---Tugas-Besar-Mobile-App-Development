@@ -4,6 +4,7 @@ import com.example.myapplication.gsonDataSerializer.BaseResponse
 import com.example.myapplication.gsonDataSerializer.Families
 import com.example.myapplication.gsonDataSerializer.LoginRequest
 import com.example.myapplication.gsonDataSerializer.LoginResponse
+import com.example.myapplication.gsonDataSerializer.UserData
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -18,6 +19,9 @@ interface RestApi {
     )
     @POST("api/login")
     fun loginUser(@Body request: LoginRequest): Call<BaseResponse<LoginResponse>>
+
+    @GET("api/me")
+    fun getMyProfile(): Call<BaseResponse<UserData>>
 
     @GET("api/me/families")
     fun allMyFamilies(): Call<BaseResponse<List<Families>>>
