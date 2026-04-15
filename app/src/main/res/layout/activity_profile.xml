@@ -20,7 +20,6 @@
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_arrow_back"
-            android:contentDescription="@string/desc_back"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -30,10 +29,10 @@
             android:id="@+id/tvTitleProfile"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/title_profile"
             android:textColor="#111827"
             android:textSize="20sp"
             android:textStyle="bold"
+            android:text="Profile"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -91,8 +90,7 @@
                     android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:src="@android:drawable/ic_menu_edit"
-                    app:tint="@color/white"
-                    android:contentDescription="@string/desc_edit_profile" />
+                    app:tint="@color/white" />
             </androidx.cardview.widget.CardView>
 
 
@@ -138,7 +136,6 @@
             android:layout_height="64dp"
             android:layout_marginTop="8dp"
             android:backgroundTint="@color/white"
-            android:text="@string/sign_out"
             android:textAllCaps="false"
             android:textColor="#B3261E"
             android:textSize="18sp"
@@ -151,7 +148,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="@string/copyright_nimons"
+            android:text="@string/nimons_360"
             android:textColor="#D1D5DB"
             android:textSize="14sp" />
 
