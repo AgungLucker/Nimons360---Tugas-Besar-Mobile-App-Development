@@ -1,6 +1,7 @@
 package com.example.myapplication.service
 
 import com.example.myapplication.gsonDataSerializer.BaseResponse
+import com.example.myapplication.gsonDataSerializer.CreateFamilyRequest
 import com.example.myapplication.gsonDataSerializer.Families
 import com.example.myapplication.gsonDataSerializer.LoginRequest
 import com.example.myapplication.gsonDataSerializer.LoginResponse
@@ -24,4 +25,7 @@ interface RestApi {
 
     @GET("api/families/discover")
     fun randomFiveFams(): Call<BaseResponse<List<Families>>>
+
+    @POST("api/families")
+    fun createFamily(@Body request: CreateFamilyRequest): Call<BaseResponse<Families>>
 }
