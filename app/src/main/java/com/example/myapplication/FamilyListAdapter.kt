@@ -25,14 +25,12 @@ class FamiliyListAdapter(private val onPinClick: (Families) -> Unit): RecyclerVi
 
     fun submitList(
         items: List<Families>,
-        myFamilyIds: Set<Int>,
-        showingMyFamilies: Boolean
+        pinnedIds: Set<Int>,
+        showSectionHeaders: Boolean
     ) {
-        rows = if (showingMyFamilies) {
-            items.map { Row.FamilyItem(it, true) }
-        } else {
-            val pinned = items.filter { it.id in myFamilyIds || it.isMember }
-            val others = items.filterNot { it.id in myFamilyIds || it.isMember }
+        rows = if (showSectionHeaders) {
+            val pinned = items.filter { it.id in pinnedIds }
+            val others = items.filterNot { it.id in pinnedIds }
 
             buildList {
                 if (pinned.isNotEmpty()) {
@@ -44,6 +42,8 @@ class FamiliyListAdapter(private val onPinClick: (Families) -> Unit): RecyclerVi
                     others.forEach { add(Row.FamilyItem(it, false)) }
                 }
             }
+        } else {
+            items.map { Row.FamilyItem(it, it.id in pinnedIds) }
         }
 
         notifyDataSetChanged()

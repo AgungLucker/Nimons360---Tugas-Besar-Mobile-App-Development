@@ -10,16 +10,22 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.room.Room
 import com.example.myapplication.databinding.FragmentFamiliesBinding
 import com.example.myapplication.gsonDataSerializer.BaseResponse
 import com.example.myapplication.gsonDataSerializer.Families
+import com.example.myapplication.local.AppDatabase
+import com.example.myapplication.local.PinnedFamilyDao
+import com.example.myapplication.local.PinnedFamilyEntity
 import com.example.myapplication.service.RestApi
 import com.example.myapplication.service.ServiceBuilder
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.util.concurrent.Executors
 
 class FamiliesFragment: Fragment(){
+    private val dbExecutor = Executors.newSingleThreadExecutor()
     private enum class Mode { MY_FAMILIES, ALL }
     private val pinnedFamilyIds = mutableSetOf<Int>()
     private var _binding: FragmentFamiliesBinding? = null
@@ -30,6 +36,7 @@ class FamiliesFragment: Fragment(){
     private var allFamilies: List<Families> = emptyList()
 
     private lateinit var adapter: FamiliyListAdapter
+    private lateinit var pinnedDao: PinnedFamilyDao
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -42,26 +49,31 @@ class FamiliesFragment: Fragment(){
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val db = Room.databaseBuilder(
+            requireContext().applicationContext,
+            AppDatabase::class.java, "families.db"
+        ).build()
+
+        pinnedDao = db.pinnedFamilyDao()
+
         setupRecyclerView()
         setupListeners()
         updateButtons()
-
-        loadAllFamilies()
-        loadMyFamilies()
     }
 
     override fun onResume() {
         super.onResume()
+        refreshPinnedFromDb()
         loadMyFamilies()
         loadAllFamilies()
     }
 
     private fun setupRecyclerView(){
         adapter = FamiliyListAdapter{ family ->
-            if (family.id in pinnedFamilyIds) pinnedFamilyIds.remove(family.id)
-            else pinnedFamilyIds.add(family.id)
-            applyFilterAndRender()
+            togglePin(family)
         }
+
         binding.rvFamilies.layoutManager = LinearLayoutManager(requireContext())
         binding.rvFamilies.adapter = adapter
     }
@@ -117,15 +129,44 @@ class FamiliesFragment: Fragment(){
             source.filter { it.name.contains(query, ignoreCase = true) }
         }
 
-        val myIds = myFamilies.map{it.id}.toSet()
 
         adapter.submitList(
-            items = filtered,
+            filtered,
             pinnedFamilyIds,
-            showingMyFamilies = currentMode == Mode.MY_FAMILIES
+            currentMode == Mode.ALL
         )
     }
 
+    private fun refreshPinnedFromDb(){
+        dbExecutor.execute {
+            val ids = pinnedDao.getAllPinnedIds().toSet()
+            requireActivity().runOnUiThread {
+                pinnedFamilyIds.clear()
+                pinnedFamilyIds.addAll(ids)
+                applyFilterAndRender()
+            }
+        }
+    }
+
+    private fun togglePin(family: Families){
+        dbExecutor.execute{
+            val currentPinned = pinnedDao.isPinned(familyId = family.id)
+
+            if (currentPinned){
+                pinnedDao.deletePinned(family.id)
+            } else{
+                pinnedDao.insertPinned(PinnedFamilyEntity(family.id))
+            }
+
+            val ids = pinnedDao.getAllPinnedIds().toSet()
+
+            requireActivity().runOnUiThread {
+                pinnedFamilyIds.clear()
+                pinnedFamilyIds.addAll(ids)
+                applyFilterAndRender()
+            }
+        }
+    }
     private fun loadMyFamilies(){
         val service = ServiceBuilder.buildService(RestApi::class.java)
         service.allMyFamilies().enqueue(object: Callback<BaseResponse<List<Families>>>{
@@ -139,8 +180,6 @@ class FamiliesFragment: Fragment(){
                 }
 
                 myFamilies = response.body()?.data.orEmpty()
-                pinnedFamilyIds.clear()
-                pinnedFamilyIds.addAll(myFamilies.map { it.id })
                 if (currentMode == Mode.MY_FAMILIES) applyFilterAndRender()
             }
 
