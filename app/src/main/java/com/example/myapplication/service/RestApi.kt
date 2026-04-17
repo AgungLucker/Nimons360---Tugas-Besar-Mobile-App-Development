@@ -34,6 +34,9 @@ interface RestApi {
     @GET("api/families/discover")
     fun randomFiveFams(): Call<BaseResponse<List<Families>>>
 
+    @GET("api/families")
+    fun allFamilies(): Call<BaseResponse<List<Families>>>
+
     @POST("api/families")
     fun createFamily(@Body request: CreateFamilyRequest): Call<BaseResponse<Families>>
 }

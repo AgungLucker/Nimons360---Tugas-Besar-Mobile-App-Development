@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -20,9 +21,8 @@ class MainActivity : AppCompatActivity() {
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_nav)
         findViewById<FloatingActionButton>(R.id.fab_add).setOnClickListener {
-            Toast.makeText(this, "Berhasil Create Family", Toast.LENGTH_SHORT).show()
-//            val intent = Intent(this, CreateFamily::class.java)
-//            startActivity(intent)
+            val intent = Intent(this, CreateFamilyActivity::class.java)
+            startActivity(intent)
         }
 
 
@@ -41,10 +41,10 @@ class MainActivity : AppCompatActivity() {
 //                    loadFragment(MapFragment())
 //                    true
 //                }
-//                R.id.nav_families -> {
-//                    loadFragment(FamiliesFragment())
-//                    true
-//                }
+                R.id.nav_families -> {
+                    loadFragment(FamiliesFragment())
+                    true
+                }
                 else -> false
             }
         }
