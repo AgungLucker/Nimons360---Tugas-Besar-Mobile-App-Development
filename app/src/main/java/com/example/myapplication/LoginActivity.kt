@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.example.myapplication.gsonDataSerializer.BaseResponse
 import com.example.myapplication.gsonDataSerializer.LoginRequest
 import com.example.myapplication.gsonDataSerializer.LoginResponse
@@ -16,11 +15,16 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import android.util.Log
+import androidx.appcompat.app.AppCompatActivity
+
 class LoginActivity : AppCompatActivity() {
+    private lateinit var networkObserver: NetworkConnectivityObserver
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.login)
+
+        networkObserver = NetworkConnectivityObserver(this)
 
         val buttonSignIn = findViewById<Button>(R.id.buttonSignIn)
         val inputEmail = findViewById<EditText>(R.id.inputEmail)
@@ -48,20 +52,19 @@ class LoginActivity : AppCompatActivity() {
             val service = ServiceBuilder.buildService(RestApi::class.java)
             val infoLogin = LoginRequest(email, password)
 
+            if (!networkObserver.isCurrentlyConnected()) {
+                Toast.makeText(this, "Tidak ada koneksi internet", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             service.loginUser(infoLogin).enqueue(object : Callback<BaseResponse<LoginResponse>> {
                 override fun onResponse(
                     call: Call<BaseResponse<LoginResponse>>,
                     response: Response<BaseResponse<LoginResponse>>
                 ) {
                     Log.d("LOGIN", "Response code: ${response.code()}")
-                    Log.d("LOGIN", "Response body: ${response.body()}")
-                    Log.d("LOGIN", "Error body: ${response.errorBody()?.string()}")
                     val body = response.body()
 
-                    Log.d("LOGIN", "Status: ${body?.status}")
-                    Log.d("LOGIN", "Data: ${body?.data}")
-
-                    // Logika sukses/gagal di sini
                     if(response.isSuccessful && body != null && body.data != null ){
                         val loginData = body.data
 
@@ -78,7 +81,6 @@ class LoginActivity : AppCompatActivity() {
 
                             Toast.makeText(this@LoginActivity, "Selamat Datang!", Toast.LENGTH_SHORT).show()
 
-                            // TODO: GANTI JADI HOME NANTI
                             val intent = Intent(this@LoginActivity, MainActivity::class.java)
                             startActivity(intent)
                             finish()
@@ -91,7 +93,6 @@ class LoginActivity : AppCompatActivity() {
 
                 override fun onFailure(call: Call<BaseResponse<LoginResponse>>, t: Throwable) {
                     Log.e("LOGIN", "Gagal: ${t.message}")
-                    Log.e("LOGIN", "Cause: ${t.cause}")
                     Toast.makeText(this@LoginActivity, "Gagal Menyambungkan ke Server, silahkan cek koneksi internet anda", Toast.LENGTH_LONG).show()
                 }
             })
