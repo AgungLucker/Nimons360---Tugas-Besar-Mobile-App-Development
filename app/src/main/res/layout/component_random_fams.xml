@@ -26,17 +26,14 @@
 
     <TextView
         android:id="@+id/familyName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:text="Neighborhood Watch"
+        android:layout_width="0dp"  android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp" android:text="Neighborhood Watch"
         android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:maxLines="2" android:ellipsize="end" app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/memberAvatars"
-        app:layout_constraintHorizontal_bias="0.038"
         app:layout_constraintStart_toEndOf="@id/containerFamilyIcon"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.514" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <include
         android:id="@+id/memberAvatars"
@@ -51,7 +48,7 @@
 
     <Button
         android:id="@+id/joinButton"
-        android:layout_width="76dp"
+        android:layout_width="78dp"
         android:layout_height="40dp"
         android:text="Join"
         app:layout_constraintBottom_toBottomOf="parent"

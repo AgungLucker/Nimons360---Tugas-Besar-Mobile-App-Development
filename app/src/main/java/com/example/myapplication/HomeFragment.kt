@@ -26,6 +26,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import kotlin.math.abs
 
 class HomeFragment : Fragment() {
 
@@ -47,8 +48,7 @@ class HomeFragment : Fragment() {
             val intent = Intent(requireContext(), ProfileActivity::class.java)
             startActivity(intent)
         }
-
-
+        val layoutEmptyState: LinearLayout = view.findViewById(R.id.layoutEmptyState)
         val service = ServiceBuilder.buildService(RestApi::class.java)
 
         val rv: RecyclerView = view.findViewById(R.id.rv)
@@ -75,10 +75,19 @@ class HomeFragment : Fragment() {
                 Log.d("HOME_MY_FAMS", "Error body: ${response.errorBody()?.string()}")
 
                 val body = response.body()
+                val familyData = body?.data ?: emptyList()
                 Log.d("HOME_MY_FAMS", "Status: ${body?.status}")
                 Log.d("HOME_MY_FAMS", "Data: ${body?.data}")
 
-                adapter.updateData(body?.data ?: listOf())
+                if (familyData.isEmpty()) {
+                    layoutEmptyState.visibility = View.VISIBLE
+                    rv.visibility = View.GONE
+                } else {
+                    layoutEmptyState.visibility = View.GONE
+                    rv.visibility = View.VISIBLE
+                }
+
+                adapter.updateData(familyData)
             }
 
             override fun onFailure(call: Call<BaseResponse<List<Families>>>, t: Throwable) {
@@ -133,7 +142,10 @@ class HomeFragment : Fragment() {
                             val member = members.getOrNull(index)
                             visibility = if (member != null) View.VISIBLE else View.GONE
                             text = member?.fullName?.take(1)?.uppercase() ?: ""
-                            backgroundTintList = ColorStateList.valueOf(getColorByIndex(member?.id ?: 0))
+                            val bgDrawable = background.mutate() as? android.graphics.drawable.GradientDrawable
+                            val colorInt = getColorByIndex(member?.id ?: 0)
+                            bgDrawable?.setColor(colorInt)
+                            backgroundTintList = null
                         }
                     }
 
@@ -171,17 +183,17 @@ class HomeFragment : Fragment() {
 
     private fun updateProfileIcon() {
         val fullName = SharedDataManager.get().getString("fullname", "") ?: ""
+        val userId = SharedDataManager.get().getString("userId", "") ?: ""
         if (fullName.isNotEmpty()) {
             view?.findViewById<TextView>(R.id.profileIcon)?.text = fullName.take(1).uppercase()
         }
+        if (userId.isNotEmpty()) {
+            val userIdInt = userId.toIntOrNull() ?: 0
+            val colorInt = getColorByIndex(userIdInt)
+            view?.findViewById<TextView>(R.id.profileIcon)?.let { textView ->
+                textView.backgroundTintList = android.content.res.ColorStateList.valueOf(colorInt)
+            }
+        }
     }
 
-    private fun handleSessionExpired() {
-        val prefs = SharedDataManager.get()
-        prefs.edit().clear().apply()
-        val intent = Intent(requireContext(), LoginActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
-        activity?.finish()
-    }
 }
