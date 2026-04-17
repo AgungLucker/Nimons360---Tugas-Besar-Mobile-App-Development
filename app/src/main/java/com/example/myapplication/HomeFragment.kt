@@ -40,6 +40,8 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val networkObserver = NetworkConnectivityObserver(requireContext())
         //TODO: EMPTY STATE DAN LOADING STATE JANGAN LUPAA
         view.findViewById<TextView>(R.id.profileIcon).setOnClickListener {
             val intent = Intent(requireContext(), ProfileActivity::class.java)
@@ -53,6 +55,8 @@ class HomeFragment : Fragment() {
         rv.layoutManager = LinearLayoutManager(requireContext())
         adapter = HomeAdapter(listOf())
         rv.adapter = adapter
+
+        if (!networkObserver.isCurrentlyConnected()) return
 
         service.allMyFamilies().enqueue(object : Callback<BaseResponse<List<Families>>> {
             override fun onResponse(
