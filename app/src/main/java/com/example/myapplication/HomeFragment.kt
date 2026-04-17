@@ -180,14 +180,4 @@ class HomeFragment : Fragment() {
         startActivity(intent)
         activity?.finish()
     }
-
-    private fun getColorByIndex(id: Int): Int {
-        val colors = listOf(
-            Color.parseColor("#FF5733"),
-            Color.parseColor("#33A1FF"),
-            Color.parseColor("#28B463"),
-            Color.parseColor("#AF7AC5")
-        )
-        return colors[id % colors.size]
-    }
 }
