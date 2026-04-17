@@ -165,7 +165,7 @@ class HomeFragment : Fragment() {
                             visibility = if (member != null) View.VISIBLE else View.GONE
                             text = member?.fullName?.take(1)?.uppercase() ?: ""
                             val bgDrawable = background.mutate() as? android.graphics.drawable.GradientDrawable
-                            bgDrawable?.setColor(getColorByIndex(member?.id ?: 0))
+                            bgDrawable?.setColor(getColorByIndex(index))
                             backgroundTintList = null
                         }
                     }
