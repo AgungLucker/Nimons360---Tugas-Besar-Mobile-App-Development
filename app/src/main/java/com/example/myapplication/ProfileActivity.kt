@@ -22,6 +22,7 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var profileName: TextView
     private lateinit var userEmail: TextView
     private lateinit var nameInitial: TextView
+    //    test
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
