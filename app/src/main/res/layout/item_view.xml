@@ -38,7 +38,9 @@
             android:text="Maulana Family"
             android:textColor="#212121"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"/>
 
         <TextView
             android:id="@+id/membersTotal"

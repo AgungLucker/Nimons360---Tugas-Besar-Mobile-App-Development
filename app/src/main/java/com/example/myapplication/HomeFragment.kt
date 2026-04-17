@@ -52,7 +52,7 @@ class HomeFragment : Fragment() {
         val service = ServiceBuilder.buildService(RestApi::class.java)
 
         val rv: RecyclerView = view.findViewById(R.id.rv)
-        rv.layoutManager = LinearLayoutManager(requireContext())
+        rv.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         adapter = HomeAdapter(listOf())
         rv.adapter = adapter
 
