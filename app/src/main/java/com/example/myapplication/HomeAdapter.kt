@@ -58,7 +58,10 @@ class HomeAdapter(private var data: List<Families>) : RecyclerView.Adapter<HomeA
             view.apply {
                 visibility = if (member != null) View.VISIBLE else View.GONE
                 text = member?.fullName?.take(1)?.uppercase() ?: ""
-                backgroundTintList = ColorStateList.valueOf(getColorByIndex(member?.id ?: 0))
+                val bgDrawable = background.mutate() as? android.graphics.drawable.GradientDrawable
+                val colorInt = getColorByIndex(member?.id ?: 0)
+                bgDrawable?.setColor(colorInt)
+                backgroundTintList = null
             }
         }
 

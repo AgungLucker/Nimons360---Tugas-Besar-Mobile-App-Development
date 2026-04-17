@@ -6,7 +6,6 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import com.example.myapplication.gsonDataSerializer.BaseResponse
 import com.example.myapplication.gsonDataSerializer.UpdateProfileRequest
@@ -17,7 +16,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class ProfileActivity : AppCompatActivity() {
+class ProfileActivity : BaseActivity() {
 
     private lateinit var profileName: TextView
     private lateinit var userEmail: TextView
@@ -33,6 +32,16 @@ class ProfileActivity : AppCompatActivity() {
         userEmail = findViewById(R.id.tvProfileEmail)
         nameInitial = findViewById(R.id.profileInitial)
         val badgeEdit = findViewById<CardView>(R.id.badgeEdit)
+
+        val userId = SharedDataManager.get().getString("userId", "") ?: ""
+        if (userId.isNotEmpty()) {
+            val userIdInt = userId.toIntOrNull() ?: 0
+            val colorInt = getColorByIndex(userIdInt)
+            findViewById<TextView>(R.id.profileInitial)?.let { textView ->
+                textView.backgroundTintList = android.content.res.ColorStateList.valueOf(colorInt)
+            }
+        }
+
 
         fetchUserProfile()
 
@@ -60,6 +69,8 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun fetchUserProfile() {
+        if (!isConnected()) return
+
         val service = ServiceBuilder.buildService(RestApi::class.java)
         service.getMyProfile().enqueue(object : Callback<BaseResponse<UserData>> {
             override fun onResponse(
@@ -73,7 +84,6 @@ class ProfileActivity : AppCompatActivity() {
                         userEmail.text = it.email
                         nameInitial.text = it.fullName.take(1).uppercase()
 
-                        // Update data lokal agar tetap sinkron
                         SharedDataManager.get().edit().apply {
                             putString("fullname", it.fullName)
                             putString("email", it.email)
@@ -81,7 +91,8 @@ class ProfileActivity : AppCompatActivity() {
                         }
                     }
                 } else if (response.code() == 401) {
-                    logout()
+                    //logout()
+                    handleSessionExpired()
                 } else {
                     Toast.makeText(this@ProfileActivity, "Gagal memuat profil", Toast.LENGTH_SHORT).show()
                 }
@@ -125,11 +136,9 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun logout() {
-        // Bersihkan data session
         val prefs = SharedDataManager.get()
         prefs.edit().clear().apply()
 
-        // Kembali ke Login dan hapus history
         val intent = Intent(this, LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
