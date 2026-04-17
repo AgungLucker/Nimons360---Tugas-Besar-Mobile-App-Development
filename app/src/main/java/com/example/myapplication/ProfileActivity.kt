@@ -33,6 +33,16 @@ class ProfileActivity : BaseActivity() {
         nameInitial = findViewById(R.id.profileInitial)
         val badgeEdit = findViewById<CardView>(R.id.badgeEdit)
 
+        val userId = SharedDataManager.get().getString("userId", "") ?: ""
+        if (userId.isNotEmpty()) {
+            val userIdInt = userId.toIntOrNull() ?: 0
+            val colorInt = getColorByIndex(userIdInt)
+            findViewById<TextView>(R.id.profileInitial)?.let { textView ->
+                textView.backgroundTintList = android.content.res.ColorStateList.valueOf(colorInt)
+            }
+        }
+
+
         fetchUserProfile()
 
         btnBack?.setOnClickListener {
@@ -81,7 +91,8 @@ class ProfileActivity : BaseActivity() {
                         }
                     }
                 } else if (response.code() == 401) {
-                    logout()
+                    //logout()
+                    handleSessionExpired()
                 } else {
                     Toast.makeText(this@ProfileActivity, "Gagal memuat profil", Toast.LENGTH_SHORT).show()
                 }
