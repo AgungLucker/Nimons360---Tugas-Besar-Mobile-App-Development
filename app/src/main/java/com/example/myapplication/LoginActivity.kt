@@ -62,7 +62,7 @@ class LoginActivity : AppCompatActivity() {
                     Log.d("LOGIN", "Data: ${body?.data}")
 
                     // Logika sukses/gagal di sini
-                    if(body != null && body.data != null ){
+                    if(response.isSuccessful && body != null && body.data != null ){
                         val loginData = body.data
 
                         loginData?.let { data ->

@@ -73,14 +73,4 @@ class HomeAdapter(private var data: List<Families>) : RecyclerView.Adapter<HomeA
     }
 
     override fun getItemCount(): Int = data.size
-
-    private fun getColorByIndex(id: Int): Int {
-        val colors = listOf(
-            Color.parseColor("#FF5733"),
-            Color.parseColor("#33A1FF"),
-            Color.parseColor("#28B463"),
-            Color.parseColor("#AF7AC5")
-        )
-        return colors[id % colors.size]
-    }
 }
