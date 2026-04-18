@@ -42,9 +42,11 @@
         android:layout_height="30dp"
         android:layout_marginStart="72dp"
         android:background="@drawable/bg_circle_member"
+        android:backgroundTint="#E8EAED"
         android:gravity="center"
-        android:text="D"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold" />
+        android:text="+4"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="#5F6368" />
 
 </FrameLayout>

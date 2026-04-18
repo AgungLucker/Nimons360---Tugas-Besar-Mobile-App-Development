@@ -178,11 +178,13 @@ class HomeFragment : Fragment() {
                         }
 
                         startActivity(intent)
-                        Toast.makeText(requireContext(), "Berhasil Buka Detail ke ${family.name}", Toast.LENGTH_SHORT).show()
                     }
 
                     itemView.findViewById<Button>(R.id.joinButton).setOnClickListener {
-                        Toast.makeText(requireContext(), "Berhasil bergabung ke ${family.name}", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply{
+                            putExtra("EXTRA_FAMILY_ID", family.id)
+                        }
+                        startActivity(intent)
                     }
 
                     container?.addView(itemView)
