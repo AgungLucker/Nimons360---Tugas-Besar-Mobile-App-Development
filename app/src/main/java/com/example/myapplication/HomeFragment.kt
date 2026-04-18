@@ -162,7 +162,7 @@ class HomeFragment : Fragment() {
                     avatarIds.forEachIndexed { index, id ->
                         itemView.findViewById<TextView>(id).apply {
                             val member = members.getOrNull(index)
-                            visibility = if (member != null) View.VISIBLE else View.GONE
+                            visibility = if (member != null) View.VISIBLE else View.INVISIBLE
                             text = member?.fullName?.take(1)?.uppercase() ?: ""
                             val bgDrawable = background.mutate() as? android.graphics.drawable.GradientDrawable
                             bgDrawable?.setColor(getColorByIndex(index))
