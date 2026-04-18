@@ -26,8 +26,17 @@ class MainActivity : BaseActivity() {
         }
 
 
+        val prefs = SharedDataManager.get()
+        val token = prefs.getString("access_token", null)
         if (savedInstanceState == null) {
-            loadFragment(HomeFragment())
+            if (!token.isNullOrEmpty()) {
+                loadFragment(HomeFragment())
+            }
+            else {
+                val intent = Intent(this, LoginActivity::class.java)
+                startActivity(intent)
+                finish()
+            }
         }
 
         bottomNav.setOnItemSelectedListener { item ->
