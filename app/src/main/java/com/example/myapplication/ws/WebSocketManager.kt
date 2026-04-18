@@ -16,6 +16,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ScheduledFuture
+import kotlin.code
 
 
 class WebSocketManager(
@@ -165,6 +166,7 @@ class WebSocketManager(
 
     private val socketListener = object: WebSocketListener(){
         override fun onOpen(webSocket: WebSocket, response: Response) {
+            Log.d("TAG", "onOpen code=${response.code()}")
             isConnected = true
             onConnectedChanged(true)
             startJobs()
@@ -208,12 +210,14 @@ class WebSocketManager(
             stopJobs()
             isConnected = false
             onConnectedChanged(false)
+            Log.d("TAG", "onClosed code=$code reason=$reason")
         }
 
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
             stopJobs()
             isConnected = false
             onConnectedChanged(false)
+            Log.e("TAG", "onFailure code=${response?.code()} msg=${t.message}", t)
         }
 
     }

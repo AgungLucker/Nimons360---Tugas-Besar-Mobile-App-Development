@@ -9,9 +9,9 @@ import com.example.myapplication.SharedDataManager
 import com.google.gson.JsonObject
 
 object PresencePayloadFactory {
-    fun build(context: Context, location: Location?, phoneRotation: Double): UpdatePresencePayload {
+    fun build(context: Context, location: Location?, phoneRotation: Double): UpdatePresencePayload? {
         val name = SharedDataManager.get().getString("fullname", " ")?.takeIf { it.isNotBlank() } ?: "Unknown"
-        val loc = location!!
+        val loc = location ?: return null
 
         return UpdatePresencePayload(
             name,
