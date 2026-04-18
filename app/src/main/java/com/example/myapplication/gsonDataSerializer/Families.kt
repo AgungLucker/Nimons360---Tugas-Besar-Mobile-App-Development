@@ -12,6 +12,8 @@ data class Families (
     @SerializedName("iconUrl")
     val iconUrl: String,
 
+    val isMember: Boolean = false,
+
     @SerializedName("familyCode")
     val familyCode: String = "",
 

@@ -28,8 +28,11 @@
             android:name=".LoginActivity"
             android:exported="false" />
 
+        <activity android:name=".CreateFamilyActivity"
+            android:exported="false"/>
+
         <activity
-            android:name=".ProfileActivity"
+            android:name=".FamilyDetailActivity"
             android:exported="false" />
     </application>
 

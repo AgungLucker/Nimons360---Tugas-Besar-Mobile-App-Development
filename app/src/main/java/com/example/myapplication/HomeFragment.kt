@@ -173,6 +173,11 @@ class HomeFragment : Fragment() {
                     itemView.findViewById<TextView>(R.id.remainderCount).visibility = View.GONE
 
                     itemView.setOnClickListener {
+                        val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply{
+                            putExtra("EXTRA_FAMILY_ID", family.id)
+                        }
+
+                        startActivity(intent)
                         Toast.makeText(requireContext(), "Berhasil Buka Detail ke ${family.name}", Toast.LENGTH_SHORT).show()
                     }
 

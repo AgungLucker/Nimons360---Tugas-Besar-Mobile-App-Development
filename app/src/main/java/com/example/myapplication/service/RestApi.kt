@@ -1,7 +1,10 @@
 package com.example.myapplication.service
 
+import com.example.myapplication.JoinFamilyRequest
 import com.example.myapplication.gsonDataSerializer.BaseResponse
+import com.example.myapplication.gsonDataSerializer.CreateFamilyRequest
 import com.example.myapplication.gsonDataSerializer.Families
+import com.example.myapplication.gsonDataSerializer.LeaveFamilyRequest
 import com.example.myapplication.gsonDataSerializer.LoginRequest
 import com.example.myapplication.gsonDataSerializer.LoginResponse
 import com.example.myapplication.gsonDataSerializer.UpdateProfileRequest
@@ -12,6 +15,7 @@ import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 interface RestApi {
 
@@ -32,4 +36,21 @@ interface RestApi {
 
     @GET("api/families/discover")
     fun randomFiveFams(): Call<BaseResponse<List<Families>>>
+
+    @GET("api/families")
+    fun allFamilies(): Call<BaseResponse<List<Families>>>
+
+    @POST("api/families")
+    fun createFamily(@Body request: CreateFamilyRequest): Call<BaseResponse<Families>>
+
+    @GET("api/families/{familyId}")
+    fun getFamilyDetail(@Path("familyId") familyId:Int): Call<BaseResponse<Families>>
+
+    @POST("api/families/join")
+    fun joinFamily(@Body request: JoinFamilyRequest): Call<BaseResponse<Any>>
+
+    @POST("api/families/leave")
+    fun leaveFamily(@Body request: LeaveFamilyRequest): Call<BaseResponse<Any>>
+
+
 }
