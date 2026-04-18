@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
@@ -35,7 +36,7 @@ class FamiliesFragment: Fragment(){
     private var myFamilies: List<Families> = emptyList()
     private var allFamilies: List<Families> = emptyList()
 
-    private lateinit var adapter: FamiliyListAdapter
+    private lateinit var adapter: FamilyListAdapter
     private lateinit var pinnedDao: PinnedFamilyDao
 
     override fun onCreateView(
@@ -70,14 +71,26 @@ class FamiliesFragment: Fragment(){
     }
 
     private fun setupRecyclerView(){
-        adapter = FamiliyListAdapter{ family ->
-            togglePin(family)
-        }
+        adapter = FamilyListAdapter(
+            onPinClick = { family ->
+                togglePin(family)
+            },
+            onItemClick = { family ->
+                navigateToFamilyDetail(family.id)
+            }
+        )
 
         binding.rvFamilies.layoutManager = LinearLayoutManager(requireContext())
         binding.rvFamilies.adapter = adapter
     }
 
+    private fun navigateToFamilyDetail(familyId: Int){
+        val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply{
+            putExtra("EXTRA_FAMILY_ID", familyId)
+        }
+
+        startActivity(intent)
+    }
     private fun setupListeners(){
         binding.btnAll.setOnClickListener {
             if (currentMode == Mode.ALL) return@setOnClickListener

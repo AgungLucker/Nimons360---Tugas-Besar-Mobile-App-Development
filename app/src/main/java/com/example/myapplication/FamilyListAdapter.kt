@@ -9,7 +9,7 @@ import com.bumptech.glide.Glide
 import com.example.myapplication.databinding.ItemFamilyBinding
 import com.example.myapplication.gsonDataSerializer.Families
 
-class FamiliyListAdapter(private val onPinClick: (Families) -> Unit): RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class FamilyListAdapter(private val onPinClick: (Families) -> Unit, private val onItemClick: (Families) -> Unit): RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private companion object {
         const val TYPE_HEADER = 0
@@ -75,7 +75,7 @@ class FamiliyListAdapter(private val onPinClick: (Families) -> Unit): RecyclerVi
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = rows[position]) {
             is Row.Header -> (holder as HeaderViewHolder).bind(row.title)
-            is Row.FamilyItem -> (holder as FamilyViewHolder).bind(row.family, row.pinned, onPinClick)
+            is Row.FamilyItem -> (holder as FamilyViewHolder).bind(row.family, row.pinned, onPinClick, onItemClick)
         }
     }
 
@@ -96,7 +96,7 @@ class FamiliyListAdapter(private val onPinClick: (Families) -> Unit): RecyclerVi
     inner class FamilyViewHolder(
         private val binding: ItemFamilyBinding
     ) : RecyclerView.ViewHolder(binding.root){
-        fun bind(item: Families, pinned: Boolean, onPinClick: (Families) -> Unit) {
+        fun bind(item: Families, pinned: Boolean, onPinClick: (Families) -> Unit, onItemClick: (Families) -> Unit) {
             binding.tvFamilyName.text = item.name
             binding.iconBackground.setBackgroundColor(getColorByIndex(item.id))
 
@@ -112,6 +112,7 @@ class FamiliyListAdapter(private val onPinClick: (Families) -> Unit): RecyclerVi
             binding.ivPin.setOnClickListener {
                 onPinClick(item)
             }
+            binding.root.setOnClickListener { onItemClick(item) }
 
         }
     }

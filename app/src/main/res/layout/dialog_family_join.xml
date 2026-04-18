@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:paddingHorizontal="15dp"
@@ -9,26 +9,27 @@
 
     <ImageView
         android:id="@+id/icon_family"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="70dp"
+        android:layout_height="70dp"
         android:layout_gravity="center"
         android:background="@drawable/bg_blue_circle"
         android:contentDescription="@string/app_name"
         android:padding="5dp"
-        android:scaleType="center"
         android:src="@drawable/ic_group_blue"
+        android:scaleType="fitXY"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <TextView
         android:id="@+id/join_family_title"
-        android:layout_width="74dp"
-        android:layout_height="22dp"
+        android:layout_width="wrap_content"
+        android:layout_height="30dp"
         android:layout_gravity="center"
-        android:layout_margin="8dp"
+        android:layout_marginTop="20dp"
         android:text="Join Family"
         android:textStyle="bold"
+        android:textSize="18sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/icon_family" />
@@ -36,12 +37,13 @@
     <TextView
         android:id="@+id/desc"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="48dp"
         android:text="Enter the family code shared by a member of the family to join"
-        android:textSize="8sp"
+        android:textSize="15sp"
         android:textAlignment="center"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_marginHorizontal="10dp"
+        android:layout_marginVertical="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/join_family_title"/>
 
@@ -57,9 +59,13 @@
         app:layout_constraintTop_toBottomOf="@id/desc">
 
         <EditText
+            android:id="@+id/etCode"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:hint="MFA" />
+            android:layout_height="60dp"
+            android:textSize="16sp"
+            android:maxLength="6"
+            android:inputType="textCapCharacters"
+             />
 
     </LinearLayout>
 
@@ -68,7 +74,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Family Code"
-        android:textSize="5sp"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:textColor="#2979FF"
         android:background="@android:color/white"
@@ -76,22 +82,22 @@
 
         app:layout_constraintStart_toStartOf="@id/code_card"
         app:layout_constraintTop_toTopOf="@id/code_card"
-        android:translationY="-3dp"
-        android:translationX="5dp"
+        android:translationY="-7dp"
+        android:translationX="7dp"
         />
 
 
     <TextView
+        android:id="@+id/desc2"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
         android:text="Ask a member of the family for the code"
-        android:textSize="5sp"
+        android:textSize="15sp"
         android:textStyle="bold"
-        android:layout_margin="2dp"
         android:paddingHorizontal="8dp"
         android:textAlignment="center"
-
+        android:layout_marginVertical="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
 
@@ -101,19 +107,19 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/code_card"
+        android:layout_marginTop="20dp"
+        app:layout_constraintTop_toBottomOf="@id/desc2"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_cancel"
             android:layout_width="0dp"
-            android:layout_height="25dp"
+            android:layout_height="35dp"
             android:layout_weight="1"
             android:background="@drawable/bg_white_circle"
             android:text="Cancel"
-            android:textSize="8dp"
+            android:textSize="20sp"
             android:textColor="@color/black"
             android:layout_margin="5dp">
         </androidx.appcompat.widget.AppCompatButton>
@@ -122,11 +128,13 @@
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_join"
             android:layout_width="0dp"
-            android:layout_height="25dp"
+            android:layout_height="35dp"
             android:layout_weight="1"
             android:background="@drawable/bg_darkblue_circle_"
             android:text="Join"
-            android:textSize="8dp"
+            android:textSize="20sp"
+            android:maxLength="6"
+            android:inputType="textCapCharacters"
             android:textColor="@color/white"
             android:layout_margin="5dp">
         </androidx.appcompat.widget.AppCompatButton>
