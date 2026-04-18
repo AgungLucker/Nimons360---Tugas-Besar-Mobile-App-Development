@@ -46,10 +46,10 @@ class MainActivity : BaseActivity() {
                     loadFragment(HomeFragment())
                     true
                 }
-//                R.id.nav_map -> {
-//                    loadFragment(MapFragment())
-//                    true
-//                }
+                R.id.nav_map -> {
+                    loadFragment(MapFragment())
+                    true
+                }
                 R.id.nav_families -> {
                     loadFragment(FamiliesFragment())
                     true

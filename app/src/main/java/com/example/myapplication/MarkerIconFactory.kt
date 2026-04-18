@@ -1,0 +1,97 @@
+package com.example.myapplication.ui
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+
+object MarkerIconFactory {
+
+    fun createMemberMarkerDrawable(
+        context: Context,
+        initials: String,
+        colorInt: Int
+    ): Drawable {
+        return createDrawable(
+            context = context,
+            initials = initials,
+            colorInt = colorInt,
+            withArrow = false
+        )
+    }
+
+    fun createCurrentUserMarkerDrawable(
+        context: Context,
+        initials: String,
+        colorInt: Int
+    ): Drawable {
+        return createDrawable(
+            context = context,
+            initials = initials,
+            colorInt = colorInt,
+            withArrow = true
+        )
+    }
+
+    private fun createDrawable(
+        context: Context,
+        initials: String,
+        colorInt: Int,
+        withArrow: Boolean
+    ): Drawable {
+        val density = context.resources.displayMetrics.density
+        val sizePx = (if (withArrow) 72 else 60) * density
+        val bitmap = Bitmap.createBitmap(sizePx.toInt(), sizePx.toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        val centerX = bitmap.width / 2f
+        val centerY = bitmap.height / 2f
+        val radius = if (withArrow) 24f * density else 22f * density
+
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colorInt
+            style = Paint.Style.FILL
+        }
+
+        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 2.5f * density
+        }
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = 18f * density
+        }
+
+        if (withArrow) {
+            val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                style = Paint.Style.FILL
+            }
+
+            val arrowPath = Path().apply {
+                moveTo(centerX, centerY - radius - 10f * density)
+                lineTo(centerX - 8f * density, centerY - radius - 2f * density)
+                lineTo(centerX + 8f * density, centerY - radius - 2f * density)
+                close()
+            }
+            canvas.drawPath(arrowPath, arrowPaint)
+        }
+
+        canvas.drawCircle(centerX, centerY, radius, bgPaint)
+        canvas.drawCircle(centerX, centerY, radius, strokePaint)
+
+        val textY = centerY - (textPaint.descent() + textPaint.ascent()) / 2
+        canvas.drawText(initials, centerX, textY, textPaint)
+
+        return BitmapDrawable(context.resources, bitmap)
+    }
+}
