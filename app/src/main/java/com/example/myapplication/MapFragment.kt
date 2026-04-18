@@ -226,6 +226,7 @@ private fun OSMapWithLocationPin(){
         onDispose {
             webSocketManager.release()
             locationTracker.stop()
+            orientationTracker.stop()
         }
     }
 
