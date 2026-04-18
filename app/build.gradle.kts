@@ -76,6 +76,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("org.osmdroid:osmdroid-android:6.1.20")
-
+    implementation("live.videosdk:rtc-android-sdk:0.1.15")
+    implementation("com.amitshekhar.android:android-networking:1.0.2")
 
 }
