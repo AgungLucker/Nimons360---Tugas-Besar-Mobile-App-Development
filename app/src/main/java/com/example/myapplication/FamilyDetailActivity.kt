@@ -5,8 +5,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -22,7 +27,6 @@ import com.example.myapplication.service.ServiceBuilder
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.util.Locale
 
 class FamilyDetailActivity: BaseActivity() {
     private lateinit var service: RestApi
@@ -31,7 +35,19 @@ class FamilyDetailActivity: BaseActivity() {
 
     private lateinit var familyDetailMemberBinding: FragmentFamilyDetailMemberBinding
     private lateinit var familyDetailNonMemberBinding: FragmentFamilyDetailNonmemberBinding
-
+    private fun applySystemBarsInsets(root: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(
+                v.paddingLeft,
+                bars.top,
+                v.paddingRight,
+                bars.bottom
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         familyDetailMemberBinding = FragmentFamilyDetailMemberBinding.inflate(layoutInflater)
@@ -99,6 +115,7 @@ class FamilyDetailActivity: BaseActivity() {
         }
 
         setupMemberList(family)
+        applySystemBarsInsets(familyDetailMemberBinding.root)
     }
 
 
@@ -116,6 +133,8 @@ class FamilyDetailActivity: BaseActivity() {
         }
 
         setupMemberList(family)
+        applySystemBarsInsets(familyDetailNonMemberBinding.root)
+
     }
 
     private fun setupMemberList(family: Families) {
