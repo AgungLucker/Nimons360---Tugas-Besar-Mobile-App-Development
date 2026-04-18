@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Nimons360 OpenAPI REST API Contract
-  description: Spesifikasi OpenAPI untuk setiap kontrak REST Nimons360
+  description: Spesifikasi OpenAPI untuk setiap kontrak REST API aplikasi Nimons360
   version: 1.0.0
 servers:
   - url: https://mad.labpro.hmif.dev
@@ -11,19 +11,14 @@ paths:
     post:
       tags:
         - Auth
-      summary: Melakukan autentikasi pengguna
+      summary: Login
       description: Melakukan autentikasi pengguna menggunakan email dan password, kemudian mengembalikan token JWT yang digunakan untuk mengakses endpoint lain.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                email:
-                  type: string
-                password:
-                  type: string
+              $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
           description: Sukses login
@@ -33,21 +28,14 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/LoginData'
-              example:
-                data:
-                  token: "jwt"
-                  expiresAt: "2026-03-15T10:00:00Z"
-                  user:
-                    id: 12
-                    nim: "13522084"
-                    email: "13522084@std.stei.itb.ac.id"
-                    fullName: "Dhafin Fawwaz Ikramullah"
+                    $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Unauthorized. Email atau password salah.
 
   /api/me:
     get:
       tags:
-        - Profile
+        - User
       summary: Get User Profile
       description: Mengambil informasi profil pengguna yang sedang login.
       security:
@@ -62,14 +50,6 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/User'
-              example:
-                data:
-                  id: 12
-                  nim: "13522084"
-                  email: "13522084@std.stei.itb.ac.id"
-                  fullName: "Dhafin Fawwaz Ikramullah"
-                  createdAt: "2026-03-15T10:00:00Z"
-                  updatedAt: "2026-03-15T10:00:00Z"
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
@@ -88,10 +68,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                fullName:
-                  type: string
+              $ref: '#/components/schemas/UpdateProfileRequest'
       responses:
         '200':
           description: Berhasil mengupdate profil
@@ -102,20 +79,13 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/User'
-              example:
-                data:
-                  id: 12
-                  nim: "13522084"
-                  email: "13522084@std.stei.itb.ac.id"
-                  fullName: "Dhafin Fawwaz Ikramullah"
-                  createdAt: "2026-03-15T10:00:00Z"
-                  updatedAt: "2026-03-15T10:00:00Z"
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
             application/json:
               example:
                 message: "Unauthorized"
+
   /api/families:
     get:
       tags:
@@ -135,15 +105,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/AllFamily'
-              example:
-                data:
-                  - id: 41
-                    name: "IF3210 Squad"
-                    iconUrl: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
-                  - id: 42
-                    name: "IF3210 Squad 2"
-                    iconUrl: "https://mad.labpro.hmif.dev/assets/family_icon_3.png"
+                      $ref: '#/components/schemas/AllFamiliesResponse'
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
@@ -162,12 +124,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                iconUrl:
-                  type: string
+              $ref: '#/components/schemas/CreateFamilyRequest'
       responses:
         '200':
           description: Berhasil membuat family
@@ -177,25 +134,14 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/FamilyDetailById'
-              example:
-                data:
-                  id: 41
-                  name: "IF3210 Squad"
-                  iconUrl: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
-                  isMember: true
-                  familyCode: "ABC123"
-                  createdAt: "2026-03-15T10:00:00Z"
-                  updatedAt: "2026-03-15T10:00:00Z"
-                  members:
-                    - fullName: "Dewantoro Triatmojo"
-                      email: "13522011@std.stei.itb.ac.id"
+                    $ref: '#/components/schemas/FamilyDetailByIdResponse'
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
             application/json:
               example:
                 message: "Unauthorized"
+
   /api/me/families:
     get:
       tags:
@@ -215,26 +161,14 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/MyFamily'
-              example:
-                data:
-                  - id: 41
-                    name: "IF3210 Squad"
-                    iconUrl: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
-                    familyCode: "ABC123" # <--- Tambahkan data ini ke bawah
-                    createdAt: "2026-03-15T10:00:00Z"
-                    updatedAt: "2026-03-15T10:00:00Z"
-                    members:
-                      - id: 1
-                        fullName: "Dewantoro Triatmojo"
-                        email: "13522011@std.stei.itb.ac.id"
-                        joinedAt: "2026-03-15T10:00:00Z"
+                      $ref: '#/components/schemas/MyFamiliesResponse'
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
             application/json:
               example:
                 message: "Unauthorized"
+
   /api/families/discover:
     get:
       tags:
@@ -254,16 +188,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/DiscoverFamily'
-              example:
-                data:
-                  - id: 41
-                    name: "IF3210 Squad"
-                    iconUrl: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
-                    createdAt: "2026-03-15T10:00:00Z"
-                    members:
-                      - fullName: "D********* T*********"
-                        email: "********@std.stei.itb.ac.id"
+                      $ref: '#/components/schemas/DiscoverFamiliesResponse'
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
@@ -295,24 +220,20 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/FamilyDetailById'
-              example:
-                data:
-                  id: 41
-                  name: "IF3210 Squad"
-                  iconUrl: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
-                  isMember: false
-                  createdAt: "2026-03-15T10:00:00Z"
-                  updatedAt: "2026-03-15T10:00:00Z"
-                  members:
-                    - fullName: "D********* T*********"
-                      email: "********@std.stei.itb.ac.id"
+                    $ref: '#/components/schemas/FamilyDetailByIdResponse'
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
             application/json:
               example:
                 message: "Unauthorized"
+        '404':
+          description: Family tidak ditemukan
+          content:
+            application/json:
+              example:
+                message: "Error, Family tidak ditemukan"
+
   /api/families/join:
     post:
       tags:
@@ -326,12 +247,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                familyId:
-                  type: integer
-                familyCode:
-                  type: string
+              $ref: '#/components/schemas/JoinFamilyRequest'
       responses:
         '200':
           description: Berhasil bergabung dengan family
@@ -341,26 +257,32 @@ paths:
                 type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      join:
-                        type: boolean
+                    $ref: '#/components/schemas/JoinFamilyResponse'
+        '400':
+          description: Family code yang dimasukkan salah atau format tidak valid.
+          content:
+            application/json:
               example:
-                data:
-                  join: true
+                message: "Family code salah"
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
             application/json:
               example:
                 message: "Unauthorized"
+        '404':
+          description: Family tidak ditemukan
+          content:
+            application/json:
+              example:
+                message: "Error, Family tidak ditemukan"
 
   /api/families/leave:
     post:
       tags:
         - Family
       summary: Leave a Family
-      description: Keluar dari family yang sedang diikuti  pengguna berdasarkan familyId.
+      description: Keluar dari family yang sedang diikuti pengguna berdasarkan familyId.
       security:
         - bearerAuth: []
       requestBody:
@@ -368,10 +290,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                familyId:
-                  type: integer
+              $ref: '#/components/schemas/LeaveFamilyRequest'
       responses:
         '200':
           description: Berhasil keluar dari family
@@ -381,13 +300,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      left:
-                        type: boolean
-                example:
-                  data:
-                    left: true
+                    $ref: '#/components/schemas/LeaveFamilyResponse'
         '401':
           description: Unauthorized. Token tidak valid, tidak disertakan, atau sudah expired.
           content:
@@ -403,17 +316,66 @@ components:
       bearerFormat: JWT
 
   schemas:
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          example: "13522084@std.stei.itb.ac.id"
+        password:
+          type: string
+          example: "password123"
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          example: "Dhafin Fawwaz Ikramullah"
+
+    CreateFamilyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "IF3210 Squad"
+        iconUrl:
+          type: string
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+
+    JoinFamilyRequest:
+      type: object
+      properties:
+        familyId:
+          type: integer
+          example: 41
+        familyCode:
+          type: string
+          example: "ABC123"
+
+    LeaveFamilyRequest:
+      type: object
+      properties:
+        familyId:
+          type: integer
+          example: 41
+
     BaseUser:
       type: object
       properties:
         id:
           type: integer
+          example: 12
         nim:
           type: string
+          example: "13522084"
         email:
           type: string
+          example: "13522084@std.stei.itb.ac.id"
         fullName:
           type: string
+          example: "Dhafin Fawwaz Ikramullah"
+
     User:
       allOf:
         - $ref: '#/components/schemas/BaseUser'
@@ -422,16 +384,22 @@ components:
             createdAt:
               type: string
               format: date-time
+              example: "2026-03-15T10:00:00Z"
             updatedAt:
               type: string
               format: date-time
-    LoginData:
+              example: "2026-03-15T10:00:00Z"
+
+    LoginResponse:
       type: object
       properties:
         token:
           type: string
+          example: "jwt"
         expiresAt:
           type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
         user:
           $ref: '#/components/schemas/BaseUser'
 
@@ -440,45 +408,59 @@ components:
       properties:
         id:
           type: integer
+          example: 1
         fullName:
           type: string
+          example: "Dewantoro Triatmojo"
         email:
           type: string
+          example: "13522011@std.stei.itb.ac.id"
         joinedAt:
           type: string
           format: date-time
+          example: "2026-03-15T10:00:00Z"
 
-    AllFamily:
+    AllFamiliesResponse:
       type: object
       properties:
         id:
           type: integer
+          example: 41
         name:
           type: string
+          example: "IF3210 Squad"
         iconUrl:
           type: string
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
 
-    MyFamily:
+    MyFamiliesResponse:
       type: object
       properties:
         id:
           type: integer
+          example: 41
         name:
           type: string
+          example: "IF3210 Squad"
         iconUrl:
           type: string
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
         familyCode:
           type: string
+          example: "ABC123"
         createdAt:
           type: string
           format: date-time
+          example: "2026-03-15T10:00:00Z"
         updatedAt:
           type: string
           format: date-time
+          example: "2026-03-15T10:00:00Z"
         members:
           type: array
           items:
             $ref: '#/components/schemas/Member'
+
     CensoredMember:
       type: object
       properties:
@@ -487,43 +469,70 @@ components:
           example: "D********* T*********"
         email:
           type: string
-          example: "135***@std.stei.itb.ac.id"
-    DiscoverFamily:
+          example: "********@std.stei.itb.ac.id"
+
+    DiscoverFamiliesResponse:
       type: object
       properties:
         id:
           type: integer
+          example: 41
         name:
           type: string
+          example: "IF3210 Squad"
         iconUrl:
           type: string
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
         createdAt:
           type: string
           format: date-time
+          example: "2026-03-15T10:00:00Z"
         members:
           type: array
           items:
             $ref: '#/components/schemas/CensoredMember'
-    FamilyDetailById:
+
+    FamilyDetailByIdResponse:
       type: object
       properties:
         id:
           type: integer
+          example: 41
         name:
           type: string
+          example: "IF3210 Squad"
         iconUrl:
           type: string
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
         isMember:
           type: boolean
+          example: true
         familyCode:
           type: string
+          example: "ABC123"
         createdAt:
           type: string
           format: date-time
+          example: "2026-03-15T10:00:00Z"
         updatedAt:
           type: string
           format: date-time
+          example: "2026-03-15T10:00:00Z"
         members:
           type: array
           items:
             $ref: '#/components/schemas/CensoredMember'
+
+    JoinFamilyResponse:
+      type: object
+      properties:
+        join:
+          type: boolean
+          example: true
+
+    LeaveFamilyResponse:
+      type: object
+      properties:
+        left:
+          type: boolean
+          example: true
