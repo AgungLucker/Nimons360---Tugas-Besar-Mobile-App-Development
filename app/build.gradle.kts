@@ -57,6 +57,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.material3)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -78,5 +79,9 @@ dependencies {
     implementation("org.osmdroid:osmdroid-android:6.1.20")
     implementation("live.videosdk:rtc-android-sdk:0.1.15")
     implementation("com.amitshekhar.android:android-networking:1.0.2")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation ("live.videosdk:rtc-android-sdk:0.3.0")
+    implementation ("com.amitshekhar.android:android-networking:1.0.2")
+    implementation ("io.socket:socket.io-client:2.1.0")
 
 }

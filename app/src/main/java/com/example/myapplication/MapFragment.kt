@@ -1,12 +1,16 @@
 package com.example.myapplication
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -19,18 +23,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +61,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -58,8 +71,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapplication.gsonDataSerializer.BaseResponse
+import com.example.myapplication.gsonDataSerializer.Families
+import com.example.myapplication.livestream.MeetingActivity
 import com.example.myapplication.location.LocationTracker
 import com.example.myapplication.sensors.PhoneOrientationTracker
+import com.example.myapplication.service.RestApi
+import com.example.myapplication.service.ServiceBuilder
 import com.example.myapplication.ui.MarkerIconFactory
 import com.example.myapplication.ws.MemberPresencePayload
 import com.example.myapplication.ws.PresencePayloadFactory
@@ -73,6 +92,9 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class MapFragment: Fragment() {
     override fun onCreateView(
@@ -169,6 +191,7 @@ private fun OSMapWithLocationPin(){
         )
     }
 
+    val
     val webSocketManager = remember {
         WebSocketManager(
             tokenProvider = {
@@ -239,7 +262,8 @@ private fun OSMapWithLocationPin(){
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier
+        .fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = {
@@ -322,6 +346,34 @@ private fun OSMapWithLocationPin(){
                 mv.invalidate()
             }
         )
+
+        var isDialogVisible by remember { mutableStateOf(false) }
+
+        FamilySelectionDialog(
+            showDialog = isDialogVisible,
+            {isDialogVisible = false },
+            { families ->
+                // logika family selected
+
+
+            }
+        )
+        androidx.compose.material3.FloatingActionButton(
+            onClick = { isDialogVisible = true},
+            containerColor = Color.Red,
+            contentColor = Color.White,
+            shape = CircleShape,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .padding(bottom = 18.dp) // sesuaikan tinggi bottom nav Activity
+                .padding(start = 16.dp)
+        ) {
+            androidx.compose.material3.Icon(
+                imageVector = androidx.compose.material.icons.Icons.Default.Videocam,
+                contentDescription = "Start Livestream"
+            )
+        }
 
         selectedUserInfo?.let { info ->
             Box(
@@ -476,4 +528,139 @@ private fun StatItem(
             fontSize = 12.sp
         )
     }
+}
+
+@Composable
+fun FamilySelectionDialog(
+    showDialog: Boolean,
+    onDismiss: () -> Unit,
+    onFamilySelected: (Families) -> Unit
+) {
+
+    var searchQuery by remember { mutableStateOf("") }
+    var familyList by remember { mutableStateOf<List<Families>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
+    var selectedFamilyState by remember { mutableStateOf<Families?>(null) }
+
+    val context = LocalContext.current
+
+    LaunchedEffect(showDialog) {
+        if (showDialog) {
+            searchQuery = ""
+            isLoading = true
+            familyList = emptyList()
+            val service = ServiceBuilder.buildService(RestApi::class.java)
+            service.allMyFamilies().enqueue(object : Callback<BaseResponse<List<Families>>> {
+                override fun onResponse(
+                    call: Call<BaseResponse<List<Families>>>,
+                    response: Response<BaseResponse<List<Families>>>
+                ) {
+                    if (call.isCanceled) return
+                    isLoading = false
+                    if (response.isSuccessful) {
+                        familyList = response.body()?.data ?: emptyList()
+                    } else {
+                        Toast.makeText(context, "Gagal mengambil data", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<BaseResponse<List<Families>>>, t: Throwable) {
+                    if (call.isCanceled) return
+                    isLoading = false
+                    Log.e("API_ERROR", t.message ?: "Unknown error")
+                }
+            })
+        }
+    }
+
+    // 3. Filter data berdasarkan input search
+    val filteredFamilies = familyList.filter {
+        it.name.contains(searchQuery, ignoreCase = true) // Sesuaikan 'it.name' dengan field di class Families
+    }
+
+    if (showDialog) {
+
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Pilih Keluarga", fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text("Cari keluarga...") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    if (isLoading) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator() // Loading spinner
+                        }
+                    } else if (filteredFamilies.isEmpty()) {
+                        Text("Keluarga tidak ditemukan", Modifier.padding(16.dp), color = Color.Gray)
+                    } else {
+                        LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
+                            items(filteredFamilies.size) { family ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            selectedFamilyState = filteredFamilies.get(family)
+                                        }
+                                        .background(
+                                            if (selectedFamilyState?.id == filteredFamilies.get(family).id) Color.LightGray else Color.Transparent
+                                        )
+                                        .padding(vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    // Avatar lingkaran
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFF1976D2)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = buildInitials(filteredFamilies.get(family).name),
+                                            color = Color.White,
+                                            fontSize = 14.sp
+                                        )
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(text = filteredFamilies.get(family).name, fontSize = 16.sp)
+                                }
+                                HorizontalDivider(color = Color(0xFFEEEEEE))
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        selectedFamilyState?.let { family ->
+                            onFamilySelected(family)
+                            onDismiss()
+                        } ?: run {
+                            Toast.makeText(context, "Pilih keluarga dulu!", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text("GO LIVE")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text("Batal") }
+            }
+        )
+    }
+}
+
+private fun createMeeting(token: String){
+
 }
