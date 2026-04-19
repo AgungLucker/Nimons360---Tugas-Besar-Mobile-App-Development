@@ -54,7 +54,7 @@ class FamiliesFragment: Fragment(){
         val db = Room.databaseBuilder(
             requireContext().applicationContext,
             AppDatabase::class.java, "families.db"
-        ).build()
+        ).addMigrations(AppDatabase.MIGRATION_1_2).build()
 
         pinnedDao = db.pinnedFamilyDao()
 
