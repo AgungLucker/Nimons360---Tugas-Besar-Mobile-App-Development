@@ -30,7 +30,7 @@
         android:layout_height="wrap_content"
         android:hint="Display Name"
         app:counterEnabled="true"
-        app:counterMaxLength="30"
+        app:counterMaxLength="36"
         app:boxStrokeColor="#3B82F6"
         app:hintTextColor="#3B82F6"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense">
@@ -40,7 +40,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="textPersonName"
-            android:maxLength="30"
+            android:maxLength="36"
             android:textColor="#111827"
             android:textSize="16sp"/>
 
