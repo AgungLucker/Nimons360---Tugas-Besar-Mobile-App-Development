@@ -98,9 +98,14 @@
 
         <TextView
             android:id="@+id/tvProfileName"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:layout_marginStart="32dp"
+            android:layout_marginEnd="32dp"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
             tools:text="Labpro ITB"
             android:textColor="#111827"
             android:textSize="24sp"
@@ -108,9 +113,14 @@
 
         <TextView
             android:id="@+id/tvProfileEmail"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
+            android:layout_marginStart="32dp"
+            android:layout_marginEnd="32dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
             tools:text="labpro@std.stei.itb.ac.id"
             android:textColor="#6B7280"
             android:textSize="16sp" />
