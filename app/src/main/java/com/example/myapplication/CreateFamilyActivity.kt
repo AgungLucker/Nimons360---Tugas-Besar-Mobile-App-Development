@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.EditText
 import android.widget.ImageView
@@ -102,6 +103,10 @@ class CreateFamilyActivity: AppCompatActivity(){
                     ).show()
 
 //                    TODO ARAH KE MANA
+                    val intent = Intent(this@CreateFamilyActivity, FamilyDetailActivity::class.java).apply{
+                        putExtra("EXTRA_FAMILY_ID", createdFam.id)
+                    }
+                    startActivity(intent)
                     finish()
                 } else{
                     Toast.makeText(
