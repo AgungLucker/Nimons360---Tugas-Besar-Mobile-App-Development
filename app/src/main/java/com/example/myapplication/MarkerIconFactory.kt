@@ -15,13 +15,15 @@ object MarkerIconFactory {
     fun createMemberMarkerDrawable(
         context: Context,
         initials: String,
-        colorInt: Int
+        colorInt: Int,
+        isLive: Boolean = false
     ): Drawable {
         return createDrawable(
             context = context,
             initials = initials,
             colorInt = colorInt,
-            withArrow = false
+            withArrow = false ,
+            isLive = isLive
         )
     }
 
@@ -34,7 +36,8 @@ object MarkerIconFactory {
             context = context,
             initials = initials,
             colorInt = colorInt,
-            withArrow = true
+            withArrow = true,
+            isLive = false
         )
     }
 
@@ -42,10 +45,11 @@ object MarkerIconFactory {
         context: Context,
         initials: String,
         colorInt: Int,
-        withArrow: Boolean
+        withArrow: Boolean,
+        isLive: Boolean
     ): Drawable {
         val density = context.resources.displayMetrics.density
-        val sizePx = (if (withArrow) 72 else 60) * density
+        val sizePx = (if (withArrow) 72 else if (isLive) 68 else 60) * density
         val bitmap = Bitmap.createBitmap(sizePx.toInt(), sizePx.toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -58,6 +62,7 @@ object MarkerIconFactory {
             style = Paint.Style.FILL
         }
 
+        val strokeColor = if (isLive) Color.RED else Color.WHITE
         val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.STROKE
@@ -91,6 +96,26 @@ object MarkerIconFactory {
 
         val textY = centerY - (textPaint.descent() + textPaint.ascent()) / 2
         canvas.drawText(initials, centerX, textY, textPaint)
+
+        if (isLive) {
+            val dotRadius = 6f * density
+
+            val dotX = centerX + (radius * 0.75f)
+            val dotY = centerY - (radius * 0.75f)
+
+            val dotOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                style = Paint.Style.FILL
+            }
+
+            val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.RED
+                style = Paint.Style.FILL
+            }
+
+            canvas.drawCircle(dotX, dotY, dotRadius + (1.5f * density), dotOutlinePaint)
+            canvas.drawCircle(dotX, dotY, dotRadius, dotPaint)
+        }
 
         return BitmapDrawable(context.resources, bitmap)
     }
