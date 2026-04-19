@@ -125,7 +125,8 @@ object MarkerIconFactory {
             context = context,
             initials = "F",
             colorInt = Color.parseColor("#FBC02D"), // kuning agar beda dari marker member
-            withArrow = false
+            withArrow = false,
+            isLive = false
         )
     }
 }
