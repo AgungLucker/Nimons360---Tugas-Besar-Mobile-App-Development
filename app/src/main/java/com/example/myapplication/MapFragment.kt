@@ -438,7 +438,11 @@ private fun UserInfoBottomCard(
                     color = Color(0xFFD32F2F)
                 )
                 StatItem(
-                    value = networkText,
+                    value = when(info.internetStatus.lowercase()) {
+                        "wifi" -> "Wi-Fi"
+                        "mobile" -> "Mobile Data"
+                        else -> "Offline"
+                    },
                     label = "Network",
                     color = Color(0xFF0288D1)
                 )
