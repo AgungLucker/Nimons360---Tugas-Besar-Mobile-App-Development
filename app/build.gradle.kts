@@ -27,7 +27,18 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        }
     }
+
+    packagingOptions {
+        pickFirst("lib/armeabi-v7a/libjingle_peerconnection_so.so")
+        pickFirst("lib/arm64-v8a/libjingle_peerconnection_so.so")
+        pickFirst("lib/x86/libjingle_peerconnection_so.so")
+        pickFirst("lib/x86_64/libjingle_peerconnection_so.so")
+    }
+
 
     buildFeatures {
         viewBinding = true
@@ -77,11 +88,14 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("org.osmdroid:osmdroid-android:6.1.20")
-    implementation("live.videosdk:rtc-android-sdk:0.1.15")
     implementation("com.amitshekhar.android:android-networking:1.0.2")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation ("live.videosdk:rtc-android-sdk:0.3.0")
-    implementation ("com.amitshekhar.android:android-networking:1.0.2")
-    implementation ("io.socket:socket.io-client:2.1.0")
+    implementation("live.videosdk:rtc-android-sdk:0.1.34")
+    implementation("io.socket:socket.io-client:2.1.0") {
+        exclude(group = "org.json", module = "json")
+    }
+    implementation("androidx.media3:media3-exoplayer:1.3.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.3.1")
+    implementation("androidx.media3:media3-ui:1.3.1")
 
 }

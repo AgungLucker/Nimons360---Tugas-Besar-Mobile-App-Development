@@ -73,13 +73,17 @@ import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.gsonDataSerializer.BaseResponse
+import com.example.myapplication.gsonDataSerializer.CreateMeetingRequest
 import com.example.myapplication.gsonDataSerializer.Families
+import com.example.myapplication.gsonDataSerializer.JoinRoomRes
+import com.example.myapplication.gsonDataSerializer.joinMeetingRequest
 import com.example.myapplication.livestream.MeetingActivity
 import com.example.myapplication.location.LocationTracker
 import com.example.myapplication.sensors.PhoneOrientationTracker
 import com.example.myapplication.service.RestApi
 import com.example.myapplication.service.ServiceBuilder
 import com.example.myapplication.ui.MarkerIconFactory
+import com.example.myapplication.ws.LiveSocketManager
 import com.example.myapplication.ws.MemberPresencePayload
 import com.example.myapplication.ws.PresencePayloadFactory
 import com.example.myapplication.ws.RemoteMemberState
@@ -121,7 +125,8 @@ private data class UserInfoCardState(
     val batteryLevel: Int,
     val internetStatus: String,
     val isCharging: Boolean,
-    val isCurrentUser: Boolean = false
+    val isCurrentUser: Boolean = false,
+    val liveRoomId: String? = null
 )
 
 @Composable
@@ -146,7 +151,9 @@ private fun FamilyMapScreen(){
 
     if (!hasPermission){
         Column(
-            Modifier.fillMaxSize().padding(24.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -172,7 +179,7 @@ private fun OSMapWithLocationPin(){
     val orientationTracker = remember { PhoneOrientationTracker(context) }
 
     val remoteMembers = remember { mutableStateMapOf<Int, MemberPresencePayload>() }
-
+    val liveMembers = remember { mutableStateMapOf<Int, String>() }
     var currentLocation by remember { mutableStateOf<Location?>(null) }
     var phoneRotation by remember { mutableStateOf(0.0) }
     var currentPresence by remember { mutableStateOf<UpdatePresencePayload?>(null) }
@@ -191,7 +198,25 @@ private fun OSMapWithLocationPin(){
         )
     }
 
-    val
+    val liveSocketManager = remember {
+        LiveSocketManager(
+            url = "https://synopses-colt-matted.ngrok-free.dev", //TODO: SESUAIKAN DENGAN NGROK
+            userId = currentUserId,
+            onLiveStarted = { hostId, roomId ->
+                liveMembers[hostId] = roomId
+                if (selectedUserInfo?.remoteUserId == hostId) {
+                    selectedUserInfo = selectedUserInfo?.copy(liveRoomId = roomId)
+                }
+            },
+            onLiveStopped = { hostId ->
+                liveMembers.remove(hostId)
+                if (selectedUserInfo?.remoteUserId == hostId) {
+                    selectedUserInfo = selectedUserInfo?.copy(liveRoomId = null)
+                }
+            }
+        )
+    }
+
     val webSocketManager = remember {
         WebSocketManager(
             tokenProvider = {
@@ -244,6 +269,7 @@ private fun OSMapWithLocationPin(){
             phoneRotation = rotation
         }
 
+        liveSocketManager.connect()
         webSocketManager.connect()
 
         onDispose {
@@ -287,7 +313,8 @@ private fun OSMapWithLocationPin(){
                         batteryLevel = member.batteryLevel,
                         internetStatus = member.internetStatus,
                         isCharging = member.isCharging,
-                        isCurrentUser = false
+                        isCurrentUser = false,
+                        liveRoomId = liveMembers[member.userId]
                     )
 
                     val marker = Marker(mv).apply {
@@ -297,7 +324,8 @@ private fun OSMapWithLocationPin(){
                         icon = MarkerIconFactory.createMemberMarkerDrawable(
                             context = context,
                             initials = buildInitials(member.fullName),
-                            colorInt = getColorByIndex(member.userId)
+                            colorInt = getColorByIndex(member.userId),
+                            isLive = info.liveRoomId != null
                         )
                         setOnMarkerClickListener { _, _ ->
                             selectedUserInfo = info
@@ -349,13 +377,52 @@ private fun OSMapWithLocationPin(){
 
         var isDialogVisible by remember { mutableStateOf(false) }
 
+
         FamilySelectionDialog(
             showDialog = isDialogVisible,
-            {isDialogVisible = false },
-            { families ->
-                // logika family selected
+            onDismiss = { isDialogVisible = false },
+            onFamilySelected = { selectedFamily ->
+                isDialogVisible = false
 
+                val allowedIds = selectedFamily.members.map{ it.id }
+                val service = ServiceBuilder.buildLiveService(RestApi::class.java)
+                val request = CreateMeetingRequest(currentUserId.toInt(), allowedIds)
 
+                service.createRoom(request).enqueue(object : Callback<BaseResponse<JoinRoomRes>> {
+                    override fun onResponse(
+                        call: Call<BaseResponse<JoinRoomRes>>,
+                        response: Response<BaseResponse<JoinRoomRes>>
+                    ) {
+                        Log.d("LIVE_API", "Response code: ${response.code()}")
+                        val body = response.body()
+
+                        if (response.isSuccessful && body != null) {
+                            Log.d("LIVE_API", "Response body: ${response.body()}")
+                            val roomId = body.data?.roomId
+                            val token = body.data?.token
+
+                            val intent = Intent(context, MeetingActivity::class.java).apply {
+                                putExtra("EXTRA_ROOM_ID", roomId)
+                                putExtra("EXTRA_TOKEN", token)
+                                putExtra("EXTRA_IS_HOST", true)
+                            }
+                            context.startActivity(intent)
+
+                            Toast.makeText(context, "Membuka Live Stream...", Toast.LENGTH_SHORT).show()
+
+                        } else {
+                            Toast.makeText(context, "Gagal membuat Live Room. Code: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+
+                    override fun onFailure(
+                        call: Call<BaseResponse<JoinRoomRes>>,
+                        t: Throwable
+                    ) {
+                        Log.e("LIVE_API", "Gagal: ${t.message}")
+                        Toast.makeText(context, "Gagal menyambung ke server Live. Cek koneksi / URL Ngrok.", Toast.LENGTH_LONG).show()
+                    }
+                })
             }
         )
         androidx.compose.material3.FloatingActionButton(
@@ -366,7 +433,7 @@ private fun OSMapWithLocationPin(){
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .navigationBarsPadding()
-                .padding(bottom = 18.dp) // sesuaikan tinggi bottom nav Activity
+                .padding(bottom = 5.dp)
                 .padding(start = 16.dp)
         ) {
             androidx.compose.material3.Icon(
@@ -496,6 +563,64 @@ private fun UserInfoBottomCard(
                 )
             }
 
+            if (info.liveRoomId != null) {
+                val context = LocalContext.current
+
+                Button(
+                    onClick = {
+                        val currentUserId = SharedDataManager.get().getString("userId", "")?.toIntOrNull() ?: 0
+                        val service = ServiceBuilder.buildLiveService(RestApi::class.java)
+                        val request = joinMeetingRequest(currentUserId, info.liveRoomId)
+
+                        service.joinRoom(request).enqueue(object : Callback<BaseResponse<JoinRoomRes>> {
+                            override fun onResponse(
+                                call: Call<BaseResponse<JoinRoomRes>>,
+                                response: Response<BaseResponse<JoinRoomRes>>
+                            ) {
+                                Log.d("LIVE_API", "Response code: ${response.code()}")
+                                val body = response.body()
+
+                                if (response.isSuccessful && body != null) {
+                                    Log.d("LIVE_API", "Response body: ${response.body()}")
+                                    val roomId = body.data?.roomId ?: ""
+                                    val token = body.data?.token ?: ""
+
+                                    val intent = Intent(context, MeetingActivity::class.java).apply {
+                                        putExtra("EXTRA_ROOM_ID", roomId)
+                                        putExtra("EXTRA_TOKEN", token)
+                                        putExtra("EXTRA_IS_HOST", false)
+                                    }
+                                    context.startActivity(intent)
+
+                                    Toast.makeText(context, "Membuka Live Stream...", Toast.LENGTH_SHORT).show()
+
+                                } else {
+                                    Toast.makeText(context, "Gagal membuat Live Room. Code: ${response.code()}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+
+                            override fun onFailure(
+                                call: Call<BaseResponse<JoinRoomRes>>,
+                                t: Throwable
+                            ) {
+                                Log.e("LIVE_API", "Gagal: ${t.message}")
+                                Toast.makeText(context, "Gagal menyambung ke server Live. Cek koneksi / URL Ngrok.", Toast.LENGTH_LONG).show()
+                            }
+                        })
+
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) {
+                    Icon(Icons.Default.Videocam, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Tonton Live Stream")
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
@@ -573,9 +698,8 @@ fun FamilySelectionDialog(
         }
     }
 
-    // 3. Filter data berdasarkan input search
     val filteredFamilies = familyList.filter {
-        it.name.contains(searchQuery, ignoreCase = true) // Sesuaikan 'it.name' dengan field di class Families
+        it.name.contains(searchQuery, ignoreCase = true)
     }
 
     if (showDialog) {
@@ -598,7 +722,7 @@ fun FamilySelectionDialog(
 
                     if (isLoading) {
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator() // Loading spinner
+                            CircularProgressIndicator()
                         }
                     } else if (filteredFamilies.isEmpty()) {
                         Text("Keluarga tidak ditemukan", Modifier.padding(16.dp), color = Color.Gray)
@@ -612,7 +736,10 @@ fun FamilySelectionDialog(
                                             selectedFamilyState = filteredFamilies.get(family)
                                         }
                                         .background(
-                                            if (selectedFamilyState?.id == filteredFamilies.get(family).id) Color.LightGray else Color.Transparent
+                                            if (selectedFamilyState?.id == filteredFamilies.get(
+                                                    family
+                                                ).id
+                                            ) Color.LightGray else Color.Transparent
                                         )
                                         .padding(vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -661,6 +788,3 @@ fun FamilySelectionDialog(
     }
 }
 
-private fun createMeeting(token: String){
-
-}

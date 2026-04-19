@@ -1,15 +1,15 @@
 package com.example.myapplication.ws
 
+import android.util.Log
 import io.socket.client.IO
 import io.socket.client.Socket
 import org.json.JSONObject
 
 class LiveSocketManager(
     private val url: String,
-    private val familyId: Int,
     private val userId: Int,
-    private val onLiveStarted: (userId: Int, roomId: String) -> Unit,
-    private val onLiveStopped: (userId: Int) -> Unit
+    private val onLiveStarted: (hostId: Int, roomId: String) -> Unit,
+    private val onLiveStopped: (hostId: Int) -> Unit
 ) {
     private var mSocket: Socket? = null
 
@@ -18,36 +18,40 @@ class LiveSocketManager(
             mSocket = IO.socket(url)
 
             mSocket?.on(Socket.EVENT_CONNECT) {
-                // Begitu konek, langsung SUBSCRIBE
+                Log.d("SOCKET", "Connected to Server")
+
                 val data = JSONObject().apply {
-                    put("familyId", familyId)
                     put("userId", userId)
                 }
-                mSocket?.emit("subscribe_family", data)
+                mSocket?.emit("subscribe", data)
             }
 
-            // Dengerin broadcast dari server.js kamu
-            mSocket?.on("live_status_$familyId") { args ->
+            mSocket?.on("live_notification") { args ->
                 val data = args[0] as JSONObject
                 val type = data.getString("type")
-                val hostId = data.getInt("userId")
+                val hostId = data.getInt("hostId")
 
                 if (type == "START") {
                     val roomId = data.getString("roomId")
                     onLiveStarted(hostId, roomId)
-                } else {
+                } else if (type == "END") {
                     onLiveStopped(hostId)
                 }
             }
 
+            mSocket?.on(Socket.EVENT_DISCONNECT) {
+                Log.d("SOCKET", "Disconnected from Server")
+            }
+
             mSocket?.connect()
         } catch (e: Exception) {
+            Log.e("SOCKET", "Error: ${e.message}")
             e.printStackTrace()
         }
     }
 
     fun disconnect() {
+        mSocket?.off("live_notification")
         mSocket?.disconnect()
-        mSocket?.off()
     }
 }

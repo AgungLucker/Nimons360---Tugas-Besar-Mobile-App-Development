@@ -3,12 +3,16 @@ package com.example.myapplication.service
 import com.example.myapplication.JoinFamilyRequest
 import com.example.myapplication.gsonDataSerializer.BaseResponse
 import com.example.myapplication.gsonDataSerializer.CreateFamilyRequest
+import com.example.myapplication.gsonDataSerializer.CreateMeetingRequest
 import com.example.myapplication.gsonDataSerializer.Families
+import com.example.myapplication.gsonDataSerializer.JoinRoomRes
 import com.example.myapplication.gsonDataSerializer.LeaveFamilyRequest
 import com.example.myapplication.gsonDataSerializer.LoginRequest
 import com.example.myapplication.gsonDataSerializer.LoginResponse
+import com.example.myapplication.gsonDataSerializer.StopLiveRequest
 import com.example.myapplication.gsonDataSerializer.UpdateProfileRequest
 import com.example.myapplication.gsonDataSerializer.UserData
+import com.example.myapplication.gsonDataSerializer.joinMeetingRequest
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -52,5 +56,15 @@ interface RestApi {
     @POST("api/families/leave")
     fun leaveFamily(@Body request: LeaveFamilyRequest): Call<BaseResponse<Any>>
 
+    @Headers(
+        "No-Authentication: true"
+    )
+    @POST("create-room")
+    fun createRoom(@Body request: CreateMeetingRequest): Call<BaseResponse<JoinRoomRes>>
 
+    @POST("join-room")
+    fun joinRoom(@Body request: joinMeetingRequest): Call<BaseResponse<JoinRoomRes>>
+
+    @POST("/stop-live")
+    fun stopLiveRoom(@Body request: StopLiveRequest): Call<Any>
 }
