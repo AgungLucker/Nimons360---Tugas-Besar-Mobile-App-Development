@@ -146,7 +146,7 @@ class FamiliesFragment: Fragment(){
         adapter.submitList(
             filtered,
             pinnedFamilyIds,
-            currentMode == Mode.ALL
+            showSectionHeaders = true
         )
     }
 

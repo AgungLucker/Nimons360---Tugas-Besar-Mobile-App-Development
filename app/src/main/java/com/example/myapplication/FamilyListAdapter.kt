@@ -38,7 +38,7 @@ class FamilyListAdapter(private val onPinClick: (Families) -> Unit, private val 
                     pinned.forEach { add(Row.FamilyItem(it, true)) }
                 }
                 if (others.isNotEmpty()) {
-                    add(Row.Header("ALL FAMILIES"))
+                    add(Row.Header("UNPINNED"))
                     others.forEach { add(Row.FamilyItem(it, false)) }
                 }
             }
