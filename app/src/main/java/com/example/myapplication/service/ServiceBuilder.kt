@@ -7,7 +7,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object ServiceBuilder {
-    private val authInterceptor = Interceptor{chain->
+    private val authInterceptor = Interceptor { chain ->
         val request = chain.request()
         val newRequest = request.newBuilder()
 
@@ -19,13 +19,24 @@ object ServiceBuilder {
     }
 
     private val client = OkHttpClient.Builder().addInterceptor(authInterceptor).build()
-    private val retrofit = Retrofit.Builder()
+
+    private val mainRetrofit = Retrofit.Builder()
         .baseUrl("https://mad.labpro.hmif.dev/")
         .addConverterFactory(GsonConverterFactory.create())
         .client(client)
         .build()
 
-    fun<T> buildService(service: Class<T>): T{
-        return retrofit.create(service)
+    private val liveRetrofit = Retrofit.Builder()
+        .baseUrl("https://synopses-colt-matted.ngrok-free.dev/")
+        .addConverterFactory(GsonConverterFactory.create())
+        .client(client)
+        .build()
+
+    fun <T> buildService(service: Class<T>): T {
+        return mainRetrofit.create(service)
+    }
+
+    fun <T> buildLiveService(service: Class<T>): T {
+        return liveRetrofit.create(service)
     }
 }

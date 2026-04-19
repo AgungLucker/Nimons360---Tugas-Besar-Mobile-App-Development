@@ -32,7 +32,9 @@ class EditProfileFragment(
         val btnSave = view.findViewById<MaterialButton>(R.id.mbtnSave)
 
         etName.setText(currentName)
-        etName.setSelection(currentName.length)
+        etName.text?.let {
+            etName.setSelection(it.length)
+        }
 
         btnCancel.setOnClickListener { dismiss() }
 
