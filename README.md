@@ -35,17 +35,21 @@ serta status koneksi internet dari pengguna lain dari "family" terkait.
 
 ## Screenshot Aplikasi
 
-| Halaman Login | Network Disconnected                                        |             Halaman Home              |         Halaman Map         |
-| :---: |-------------------------------------------------------------|:-------------------------------------:|:---------------------------:|
-| ![Login](screenshots/login.png) | ![NetworkDisconnected](screenshots/networkdisconnected.png) | ![Home](screenshots/home.png)) | ![Map](screenshots/map.png) |
+| Halaman Login | Halaman Home | Halaman Map |
+| :---: | :---: | :---: |
+| ![Login](screenshots/login.png) | ![Home](screenshots/home.png) | ![Map](screenshots/map.png) |
 
-|            Halaman Family             |           Halaman Profil            |                 Edit Profil                 |
-|:-------------------------------------:|:-----------------------------------:|:-------------------------------------------:|
-| ![Families](screenshots/families.png) | ![Profile](screenshots/profile.png) | ![EditProfile](screenshots/editprofile.png) |
+| Network Disconnected | Halaman Family | Halaman Profil |
+| :---: | :---: | :---: |
+| ![NetworkDisconnected](screenshots/networkdisconnected.png) | ![Families](screenshots/families.png) | ![Profile](screenshots/profile.png) |
 
-|                 Create Family                 |                Join Family                |                 Family Detail                 |
-|:---------------------------------------------:|:-----------------------------------------:|:---------------------------------------------:|
-| ![CreateFamily](screenshots/createfamily.png) | ![JoinFamily](screenshots/joinfamily.png) | ![FamilyDetail](screenshots/familydetail.png) |
+| Edit Profil | Create Family | Join Family |
+| :---: | :---: | :---: |
+| ![EditProfile](screenshots/editprofile.png) | ![CreateFamily](screenshots/createfamily.png) | ![JoinFamily](screenshots/joinfamily.png) |
+
+| Family Detail |
+| :---: |
+| ![FamilyDetail](screenshots/familydetail.png) |
 
 ## Anggota dan Pembagian Tugas
 
@@ -54,5 +58,3 @@ serta status koneksi internet dari pengguna lain dari "family" terkait.
 | Muhammad Aufa Farabi      | 13523023 | Profile, Network Sensing, OpenAPI, Internet Status | X Jam                  |
 | Julius Arthur             | 13523030 | Families, Map, Mark Favourite Location             | X Jam                  |
 | Ferdinand Gabe Tua Sinaga | 13523051 | Auth, Header & Navbar, Home, Livestream            | X Jam                  |
-
-
