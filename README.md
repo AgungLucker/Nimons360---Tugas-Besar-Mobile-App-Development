@@ -28,6 +28,7 @@ livestream yang dapat dilihat oleh pengguna dalam family sama melalui maps.
 - **Security-Crypto (1.1.0-alpha06)**: Untuk enkripsi penyimpanan token akses.
 - **Android Networking (1.0.2)**: Untuk manajemen HTTP request tambahan.
 
+Backend dari livestream berada pada repo ini: https://github.com/Ferdinand18780/Simple_Server_WS_With_VideoSDK.git
 ## Cara Instalasi
 1. Clone repositori ini dan cd ke direktori proyek:
    ```bash
