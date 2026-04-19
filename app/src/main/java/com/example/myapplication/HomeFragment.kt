@@ -162,7 +162,7 @@ class HomeFragment : Fragment() {
                     avatarIds.forEachIndexed { index, id ->
                         itemView.findViewById<TextView>(id).apply {
                             val member = members.getOrNull(index)
-                            visibility = if (member != null) View.VISIBLE else View.GONE
+                            visibility = if (member != null) View.VISIBLE else View.INVISIBLE
                             text = member?.fullName?.take(1)?.uppercase() ?: ""
                             val bgDrawable = background.mutate() as? android.graphics.drawable.GradientDrawable
                             bgDrawable?.setColor(getColorByIndex(index))
@@ -178,11 +178,13 @@ class HomeFragment : Fragment() {
                         }
 
                         startActivity(intent)
-                        Toast.makeText(requireContext(), "Berhasil Buka Detail ke ${family.name}", Toast.LENGTH_SHORT).show()
                     }
 
                     itemView.findViewById<Button>(R.id.joinButton).setOnClickListener {
-                        Toast.makeText(requireContext(), "Berhasil bergabung ke ${family.name}", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(requireContext(), FamilyDetailActivity::class.java).apply{
+                            putExtra("EXTRA_FAMILY_ID", family.id)
+                        }
+                        startActivity(intent)
                     }
 
                     container?.addView(itemView)

@@ -50,6 +50,8 @@
         android:id="@+id/joinButton"
         android:layout_width="78dp"
         android:layout_height="40dp"
+        android:backgroundTint="#D3E4FF"
+        android:textColor="#004A77"
         android:text="Join"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

@@ -1,10 +1,12 @@
 package com.example.myapplication
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -72,6 +74,13 @@ class HomeAdapter(private var data: List<Families>) : RecyclerView.Adapter<HomeA
             } else {
                 visibility = View.GONE
             }
+        }
+
+        holder.itemView.setOnClickListener {
+            val intent = Intent(holder.itemView.context, FamilyDetailActivity::class.java).apply {
+                putExtra("EXTRA_FAMILY_ID", currentData.id)
+            }
+            holder.itemView.context.startActivity(intent)
         }
     }
 
