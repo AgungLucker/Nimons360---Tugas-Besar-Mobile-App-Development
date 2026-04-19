@@ -2,6 +2,7 @@ package com.example.myapplication
 
 import android.Manifest
 import android.content.Intent
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
@@ -49,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +80,9 @@ import com.example.myapplication.gsonDataSerializer.Families
 import com.example.myapplication.gsonDataSerializer.JoinRoomRes
 import com.example.myapplication.gsonDataSerializer.joinMeetingRequest
 import com.example.myapplication.livestream.MeetingActivity
+import androidx.room.Room
+import com.example.myapplication.local.AppDatabase
+import com.example.myapplication.local.FavoriteLocationEntity
 import com.example.myapplication.location.LocationTracker
 import com.example.myapplication.sensors.PhoneOrientationTracker
 import com.example.myapplication.service.RestApi
@@ -89,16 +94,24 @@ import com.example.myapplication.ws.PresencePayloadFactory
 import com.example.myapplication.ws.RemoteMemberState
 import com.example.myapplication.ws.UpdatePresencePayload
 import com.example.myapplication.ws.WebSocketManager
+//import dbExecutor
+//import favoriteDao
+//import favoriteLocations
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.util.concurrent.Executors
+import kotlin.collections.addAll
+import kotlin.text.clear
+import kotlin.text.insert
 
 class MapFragment: Fragment() {
     override fun onCreateView(
@@ -174,6 +187,23 @@ private fun FamilyMapScreen(){
 private fun OSMapWithLocationPin(){
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+    val dbExecutor = remember { Executors.newSingleThreadExecutor() }
+    val appDb = remember {
+        Room.databaseBuilder(
+            context,
+            AppDatabase::class.java,
+            "families.db"
+        )
+            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .build()
+    }
+
+    val favoriteDao = remember { appDb.favoriteLocationDao() }
+    val favoriteLocations = remember { mutableStateListOf<FavoriteLocationEntity>() }
+    var pendingFavoritePoint by remember { mutableStateOf<GeoPoint?>(null) }
+    var favoriteNameInput by remember { mutableStateOf("") }
+
 
     val locationTracker = remember { LocationTracker(context) }
     val orientationTracker = remember { PhoneOrientationTracker(context) }
@@ -272,10 +302,12 @@ private fun OSMapWithLocationPin(){
         liveSocketManager.connect()
         webSocketManager.connect()
 
+
         onDispose {
             webSocketManager.release()
             locationTracker.stop()
             orientationTracker.stop()
+            dbExecutor.shutdown()
         }
     }
 
@@ -288,8 +320,22 @@ private fun OSMapWithLocationPin(){
         }
     }
 
-    Box(Modifier
-        .fillMaxSize()) {
+    val reloadFavorites: () -> Unit = {
+        dbExecutor.execute {
+            val data = favoriteDao.getByOwner(currentUserId)
+            (context as? Activity)?.runOnUiThread {
+                favoriteLocations.clear()
+                favoriteLocations.addAll(data)
+                mapView.invalidate()
+            }
+        }
+    }
+
+    LaunchedEffect(currentUserId) {
+        reloadFavorites()
+    }
+
+    Box(Modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = {
@@ -298,10 +344,41 @@ private fun OSMapWithLocationPin(){
                         MyLocationNewOverlay(GpsMyLocationProvider(context), this)
                     myLocationOverlay.enableMyLocation()
                     overlays.add(myLocationOverlay)
+
+                    val eventsOverlay = MapEventsOverlay(object : org.osmdroid.events.MapEventsReceiver {
+                        override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean = false
+
+                        override fun longPressHelper(p: GeoPoint?): Boolean {
+                            if (p == null) return false
+                            pendingFavoritePoint = p
+                            favoriteNameInput = ""
+                            return true
+                        }
+                    })
+
+                    overlays.add(eventsOverlay)
                 }
             },
             update = { mv ->
                 mv.overlays.removeAll { it is Marker && it.title != "Lokasi Saya" }
+
+                favoriteLocations.forEach { favorite ->
+                    val marker = Marker(mv).apply {
+                        position = GeoPoint(favorite.latitude, favorite.longitude)
+                        title = "favorite_${favorite.id}"
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                        icon = MarkerIconFactory.createFavoriteMarkerDrawable(context)
+                        setOnMarkerClickListener { _, _ ->
+                            Toast.makeText(
+                                context,
+                                "Favorite: ${favorite.name}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            true
+                        }
+                    }
+                    mv.overlays.add(marker)
+                }
 
                 remoteMembers.values.forEach { member ->
                     val info = UserInfoCardState(
@@ -374,6 +451,57 @@ private fun OSMapWithLocationPin(){
                 mv.invalidate()
             }
         )
+        pendingFavoritePoint?.let { point ->
+            AlertDialog(
+                onDismissRequest = { pendingFavoritePoint = null },
+                title = { Text("Simpan Favorite Location") },
+                text = {
+                    OutlinedTextField(
+                        value = favoriteNameInput,
+                        onValueChange = { favoriteNameInput = it },
+                        singleLine = true,
+                        label = { Text("Nama lokasi (contoh: Rumah)") }
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val finalName = favoriteNameInput.trim()
+                            if (finalName.isEmpty()) {
+                                Toast.makeText(context, "Nama lokasi tidak boleh kosong", Toast.LENGTH_SHORT).show()
+                                return@TextButton
+                            }
+
+                            dbExecutor.execute {
+                                favoriteDao.insert(
+                                    FavoriteLocationEntity(
+                                        ownerUserId = currentUserId,
+                                        name = finalName,
+                                        latitude = point.latitude,
+                                        longitude = point.longitude
+                                    )
+                                )
+
+                                val data = favoriteDao.getByOwner(currentUserId)
+                                (context as? Activity)?.runOnUiThread {
+                                    favoriteLocations.clear()
+                                    favoriteLocations.addAll(data)
+                                    pendingFavoritePoint = null
+                                    mapView.invalidate()
+                                }
+                            }
+                        }
+                    ) {
+                        Text("Simpan")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingFavoritePoint = null }) {
+                        Text("Batal")
+                    }
+                }
+            )
+        }
 
         var isDialogVisible by remember { mutableStateOf(false) }
 
@@ -448,6 +576,8 @@ private fun OSMapWithLocationPin(){
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.20f))
                     .clickable { selectedUserInfo = null }
+
+
             )
 
             UserInfoBottomCard(
@@ -557,7 +687,11 @@ private fun UserInfoBottomCard(
                     color = Color(0xFFD32F2F)
                 )
                 StatItem(
-                    value = networkText,
+                    value = when(info.internetStatus.lowercase()) {
+                        "wifi" -> "Wi-Fi"
+                        "mobile" -> "Mobile Data"
+                        else -> "Offline"
+                    },
                     label = "Network",
                     color = Color(0xFF0288D1)
                 )

@@ -119,4 +119,13 @@ object MarkerIconFactory {
 
         return BitmapDrawable(context.resources, bitmap)
     }
+
+    fun createFavoriteMarkerDrawable(context: Context): Drawable {
+        return createDrawable(
+            context = context,
+            initials = "F",
+            colorInt = Color.parseColor("#FBC02D"), // kuning agar beda dari marker member
+            withArrow = false
+        )
+    }
 }
